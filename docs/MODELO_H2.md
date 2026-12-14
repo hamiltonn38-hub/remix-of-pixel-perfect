@@ -65,16 +65,20 @@ $$\text{PEL}_{H2, A} = \frac{A_i \cdot Y_i \cdot f_i \cdot 1000 \cdot (1 - u_i) 
 $$m_{H2, A} = A_i \cdot Y_i \cdot f_i \cdot 1000 \cdot (1 - u_i) \cdot y_{H2, i} \quad [\text{kg } H_2\text{/ano}]$$
 
 Onde:
-- $A_i$: Área elegível de vegetação nativa do município ($\text{ha}$), via *MapBiomas Coleção 11*;
-- $Y_i$: Produtividade média anual de biomassa seca ($\text{t}\cdot\text{ha}^{-1}\cdot\text{ano}^{-1}$), adotando $10,0\text{ t/ha/ano}$ como referência da Caatinga (faixa 8 a 15);
-- $f_i$: Fração sustentável colhível ($0,20$ no corte seletivo em talhões rotativos de 15 a 20 anos);
-- $u_i$: Teor de umidade na colheita ($0$ se $Y_i$ já for expressa em matéria seca);
+- $A_i$: Para espécies arbóreas nativas da Caatinga, utiliza-se a área elegível de vegetação nativa ($ha$, *MapBiomas Coleção 11*); para **Palma forrageira** (*Opuntia ficus-indica*, cultivo agrícola), utiliza-se exclusivamente a área cultivada simulada pelo usuário (nunca área de mata nativa);
+- $Y_i$: Produtividade média anual de biomassa seca ($\text{t}\cdot\text{ha}^{-1}\cdot\text{ano}^{-1}$): adota-se $2,1\text{ t/ha/ano}$ sob PMFS nativo (Gariglio et al., 2010) ou valor configurado pelo usuário no contexto global, e $15,0\text{ t/ha/ano}$ base seca para cultivo adensado de palma;
+- $f_i$: Fração sustentável colhível ($0,20$ no corte seletivo em talhões rotativos de 15 a 20 anos para Caatinga nativa; $1,0$ sobre área agrícola simulada);
+- $u_i$: Teor de umidade na colheita ($0$ sempre que $Y_i$ já é expresso em matéria seca — caso padrão na plataforma: $2{,}1\text{ t MS/ha/ano}$ na Caatinga sob PMFS e $15{,}0\text{ t MS/ha/ano}$ na palma forrageira, equivalente a $\sim 167\text{ t/ha/ano}$ de cladódios frescos a $91\%$ de umidade na colheita; quando a entrada for massa fresca, aplica-se $u_i = 0{,}91$);
 - $y_{H2, i}$: Rendimento tecnológico de hidrogênio ($\text{kg } H_2\text{/kg biomassa seca}$);
 - $\text{PCI}_{H2}$: Poder Calorífico Inferior do $H_2$ ($120,0\text{ MJ/kg} = 33,33\text{ kWh/kg}$);
 - $3600$: Fator de conversão de $\text{MJ}$ para $\text{MWh}$.
 
-### 3.2. Rota B — Reforma a Vapor de Biogás (BSR) + PSA
-Nos municípios onde há registro auditado de dejetos ou biodigestores rurais (quando não houver dados abertos, o indicador é registrado como `null` — "Dados indisponíveis", conforme Regra 2c):
+### 3.2. Rota B — Reforma a Vapor de Biogás (BSR) + PSA e Potencial Teórico de Rebanhos (IBGE PPM)
+Nos municípios sem cadastro público de biodigestores instalados, o indicador municipal de biodigestores instalados permanece como `null` ("Dados indisponíveis", conforme Regra 2c). Adicionalmente, para subsidiar o planejamento, a plataforma calcula o **potencial teórico de metano biogênico a partir dos rebanhos reais do IBGE PPM** (bovinos, suínos, caprinos e ovinos) aplicando fatores regionais da América Latina do **IPCC (2019 Refinement, Vol. 4, Cap. 10, Tabelas 10.13A e 10.16A)**, ponderados pelo fator de coleta/confinamento ($f_{\text{coleta}} \in [5\%, 50\%]$, padrão $15\%$) e eficiência de biodigestão ($65\%$):
+
+$$V_{CH4, \text{teórico}} = \sum_{s} \left( N_s \cdot \text{VS}_s \cdot 365 \cdot B_{0,s} \right) \cdot f_{\text{coleta}} \cdot \eta_{\text{bio}} \quad [\text{Nm}^3\text{ CH}_4\text{/ano}]$$
+
+Na etapa de reforma catalítica (BSR) + purificação PSA:
 
 $$m_{CH4} = V_{CH4} \cdot \rho_{CH4} \quad [\text{kg } CH_4\text{/ano}]$$
 

@@ -1,73 +1,41 @@
-# Welcome to your Lovable project
+# PITS — Plataforma de Inteligência Territorial Socioenergética
 
-## Project info
+Plataforma web de inteligência territorial e planejamento socioenergético para municípios do semiárido cearense (Bioma Caatinga), desenvolvida no âmbito do **Projeto FUNDECI/2025.0016** (Framework HAMILTON).
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Princípios de Rigor Científico e Transparência
 
-## How can I edit this code?
+- **Zero dados fictícios:** todos os números exibidos provêm de bases públicas oficiais ou literatura científica revisada por pares, com hashes criptográficos SHA-256 registrados em [`data/MANIFEST.json`](data/MANIFEST.json).
+- **Dados indisponíveis declarados:** lacunas empíricas (ex.: ausência de cadastro de biodigestores ou séries horárias do INMET abaixo de 80% de completude) são explicitadas na interface e nas exportações, nunca preenchidas com zero.
+- **Explicabilidade acessível:** todo indicador e gráfico conta com o módulo **Entenda** (o que mede, o que indica no município, impacto no planejamento, fórmula, fonte e limitações), além de página dedicada de **Guia & Glossário** e **Comparador Territorial**.
 
-There are several ways of editing your application.
+## Fontes Oficiais Integradas
 
-**Use Lovable**
+- **IBGE Censo Demográfico 2022 (SIDRA Tabelas 4714, 6803, 6806, 6892, 10299):** população, área territorial, carências domiciliares (água, esgoto, lixo) e rendimento mediano.
+- **IBGE Censo Agropecuário 2017 (Tabela 6881 e Práticas Sustentáveis):** SAFs, uso da terra, adubação orgânica, orientação técnica (ATER), energia solar rural, manejo florestal e associativismo.
+- **IBGE PEVS 2025 (Tabela 289), PPM (Tabela 3939) e PIB Municipal (Tabela 5938):** extração de lenha, efetivos de rebanhos e PIB/VAB municipal.
+- **MapBiomas Brasil (Coleção 11, 1985–2025) & MapBiomas Alerta v2 (SAD-Caatinga):** cobertura/uso do solo e alertas validados de desmatamento.
+- **SFB / IFN-CE & Rede de Manejo Florestal da Caatinga (Gariglio et al., 2010; Sampaio & Silva, 2005):** estoques de biomassa e parâmetros de manejo rotativo (PMFS).
+- **INMET (BDMEP 2024 & Normais Climatológicas 1991–2020 N208):** precipitação observada com critério WMO ($\ge 80\%$) e normais mensais/anuais por estação WMO.
+- **IPECE / SEMA-CE (IQM 2026):** gestão de resíduos sólidos e coeficientes do ICMS Socioambiental.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+## Como Executar Localmente
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+# 1. Instalar dependências do frontend
+npm install
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+# 2. (Opcional) Atualizar bases oficiais complementares e reprocessar dados
+python scripts/download_enrichment.py
+python scripts/process_all.py
 
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# 3. Iniciar servidor de desenvolvimento
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+## Testes e Verificação
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+```sh
+npm test              # Suíte Vitest (cálculos IPSE, Simulador, Diagnóstico, H2 e Guardrails)
+npx tsc --noEmit      # Verificação estrita de tipos TypeScript
+npm run build         # Build de produção (Vite)
+```
