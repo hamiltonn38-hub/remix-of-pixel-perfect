@@ -1,0 +1,36 @@
+[
+  {
+    "NC": "Nível Territorial (Código)",
+    "NN": "Nível Territorial",
+    "MC": "Unidade de Medida (Código)",
+    "MN": "Unidade de Medida",
+    "V": "Valor",
+    "D1C": "Ano (Código)",
+    "D1N": "Ano",
+    "D2C": "Variável (Código)",
+    "D2N": "Variável",
+    "D3C": "Situação do domicílio (Código)",
+    "D3N": "Situação do domicílio",
+    "D4C": "Fonte de energia elétrica (Código)",
+    "D4N": "Fonte de energia elétrica",
+    "D5C": "Unidade da Federação (Código)",
+    "D5N": "Unidade da Federação"
+  },
+  {
+    "NC": "3",
+    "NN": "Unidade da Federação",
+    "MC": "2",
+    "MN": "%",
+    "V": "99.7",
+    "D1C": "2025",
+    "D1N": "2025",
+    "D2C": "5074",
+    "D2N": "Percentual de domicílios com energia elétrica",
+    "D3C": "6795",
+    "D3N": "Total",
+    "D4C": "46296",
+    "D4N": "Rede geral ou fonte alternativa",
+    "D5C": "23",
+    "D5N": "Ceará"
+  }
+]

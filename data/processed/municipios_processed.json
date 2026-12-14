@@ -7,17 +7,40 @@
       "area_territorial_km2": 2020.586,
       "densidade_demografica_hab_km2": 41.66
     },
+    "economia_ibge": {
+      "pib_ano": 2023,
+      "pib_mil_reais": 1424438,
+      "pib_per_capita_reais": 16923.75,
+      "vab_agropecuaria_mil_reais": 0,
+      "vab_industria_mil_reais": 0,
+      "rendimento_medio_mensal_2022_brl": 1118.37,
+      "rendimento_mediano_mensal_2022_brl": 800.0,
+      "salario_minimo_ref_2022_brl": 1212.0
+    },
     "extrativismo_pevs_2025": {
       "lenha_extraida_m3": 20251
     },
+    "pecuaria_ppm": {
+      "ano": 2025,
+      "bovino": 55034,
+      "suino": 7845,
+      "caprino": 21542,
+      "ovino": 55845,
+      "galinaceos": 4172136
+    },
     "ivs_proprio_censo2022": {
-      "ivs": 0.2429,
+      "ivs": 0.3259,
       "indicadores": {
         "prop_domicilios_sem_rede_agua": 0.2385,
         "prop_domicilios_esgotamento_inadequado": 0.515,
         "prop_domicilios_lixo_nao_coletado": 0.2102,
-        "prop_domicilios_sem_energia_eletrica": 0.008
+        "prop_carencia_renda": 0.3399
       }
+    },
+    "energia_referencia": {
+      "ceara_pnadc_com_energia_pct": 99.7,
+      "ceara_pnadc_ano": 2025,
+      "censo2010_sem_energia_pct": 1.08
     },
     "agropecuaria_censoagro2017": {
       "total_estabelecimentos": 4439,
@@ -356,7 +379,31 @@
         "precipitacao_total_mm": 977.2,
         "registros_horarios": 8420
       },
-      "precipitacao_normal_referencia_mm": 857.7
+      "precipitacao_normal_referencia_mm": 857.7,
+      "completude_2024_pct": 95.9,
+      "serie_2024_valida": true,
+      "deficit_pluviometrico_2024": 0.0,
+      "normal_climatologica_1991_2020": {
+        "codigo_wmo": "82586",
+        "estacao": "Quixeramobim",
+        "uf": "CE",
+        "distanciaKm": 37.82,
+        "anual_mm": 857.7,
+        "mensal_mm": [
+          80.2,
+          111.0,
+          180.6,
+          189.0,
+          137.7,
+          79.9,
+          45.4,
+          7.0,
+          3.0,
+          2.4,
+          5.3,
+          16.1
+        ]
+      }
     },
     "iqm_icms_socioambiental_ipece": {
       "iqm_2026": {
@@ -405,17 +452,40 @@
       "area_territorial_km2": 2981.459,
       "densidade_demografica_hab_km2": 25.62
     },
+    "economia_ibge": {
+      "pib_ano": 2023,
+      "pib_mil_reais": 1258625,
+      "pib_per_capita_reais": 16476.31,
+      "vab_agropecuaria_mil_reais": 0,
+      "vab_industria_mil_reais": 0,
+      "rendimento_medio_mensal_2022_brl": 1125.94,
+      "rendimento_mediano_mensal_2022_brl": 1000.0,
+      "salario_minimo_ref_2022_brl": 1212.0
+    },
     "extrativismo_pevs_2025": {
       "lenha_extraida_m3": 80565
     },
+    "pecuaria_ppm": {
+      "ano": 2025,
+      "bovino": 43085,
+      "suino": 12964,
+      "caprino": 15012,
+      "ovino": 78220,
+      "galinaceos": 121846
+    },
     "ivs_proprio_censo2022": {
-      "ivs": 0.2281,
+      "ivs": 0.2699,
       "indicadores": {
         "prop_domicilios_sem_rede_agua": 0.215,
         "prop_domicilios_esgotamento_inadequado": 0.4951,
         "prop_domicilios_lixo_nao_coletado": 0.1945,
-        "prop_domicilios_sem_energia_eletrica": 0.008
+        "prop_carencia_renda": 0.1749
       }
+    },
+    "energia_referencia": {
+      "ceara_pnadc_com_energia_pct": 99.7,
+      "ceara_pnadc_ano": 2025,
+      "censo2010_sem_energia_pct": 0.82
     },
     "agropecuaria_censoagro2017": {
       "total_estabelecimentos": 6272,
@@ -754,7 +824,31 @@
         "precipitacao_total_mm": 575.8,
         "registros_horarios": 2184
       },
-      "precipitacao_normal_referencia_mm": 857.7
+      "precipitacao_normal_referencia_mm": 857.7,
+      "completude_2024_pct": 24.9,
+      "serie_2024_valida": false,
+      "deficit_pluviometrico_2024": null,
+      "normal_climatologica_1991_2020": {
+        "codigo_wmo": "82583",
+        "estacao": "Crateús",
+        "uf": "CE",
+        "distanciaKm": 0.97,
+        "anual_mm": 869.6,
+        "mensal_mm": [
+          64.6,
+          138.9,
+          254.0,
+          218.7,
+          94.9,
+          18.7,
+          12.3,
+          1.6,
+          7.1,
+          7.7,
+          11.6,
+          39.4
+        ]
+      }
     },
     "iqm_icms_socioambiental_ipece": {
       "iqm_2026": {
@@ -803,17 +897,40 @@
       "area_territorial_km2": 992.208,
       "densidade_demografica_hab_km2": 98.83
     },
+    "economia_ibge": {
+      "pib_ano": 2023,
+      "pib_mil_reais": 2342034,
+      "pib_per_capita_reais": 23882.71,
+      "vab_agropecuaria_mil_reais": 0,
+      "vab_industria_mil_reais": 0,
+      "rendimento_medio_mensal_2022_brl": 1230.78,
+      "rendimento_mediano_mensal_2022_brl": 1200.0,
+      "salario_minimo_ref_2022_brl": 1212.0
+    },
     "extrativismo_pevs_2025": {
       "lenha_extraida_m3": 34318
     },
+    "pecuaria_ppm": {
+      "ano": 2025,
+      "bovino": 79407,
+      "suino": 10846,
+      "caprino": 3510,
+      "ovino": 12270,
+      "galinaceos": 435260
+    },
     "ivs_proprio_censo2022": {
-      "ivs": 0.2309,
+      "ivs": 0.2314,
       "indicadores": {
         "prop_domicilios_sem_rede_agua": 0.1363,
         "prop_domicilios_esgotamento_inadequado": 0.6572,
         "prop_domicilios_lixo_nao_coletado": 0.1221,
-        "prop_domicilios_sem_energia_eletrica": 0.008
+        "prop_carencia_renda": 0.0099
       }
+    },
+    "energia_referencia": {
+      "ceara_pnadc_com_energia_pct": 99.7,
+      "ceara_pnadc_ano": 2025,
+      "censo2010_sem_energia_pct": 0.47
     },
     "agropecuaria_censoagro2017": {
       "total_estabelecimentos": 3707,
@@ -1152,7 +1269,31 @@
         "precipitacao_total_mm": 0.0,
         "registros_horarios": 0
       },
-      "precipitacao_normal_referencia_mm": 857.7
+      "precipitacao_normal_referencia_mm": 857.7,
+      "completude_2024_pct": 0.0,
+      "serie_2024_valida": false,
+      "deficit_pluviometrico_2024": null,
+      "normal_climatologica_1991_2020": {
+        "codigo_wmo": "82686",
+        "estacao": "Iguatu",
+        "uf": "CE",
+        "distanciaKm": 0.92,
+        "anual_mm": 1079.2,
+        "mensal_mm": [
+          151.6,
+          175.3,
+          254.3,
+          221.7,
+          123.5,
+          34.0,
+          21.0,
+          11.1,
+          19.7,
+          20.5,
+          7.7,
+          39.0
+        ]
+      }
     },
     "iqm_icms_socioambiental_ipece": {
       "iqm_2026": {
@@ -1201,17 +1342,40 @@
       "area_territorial_km2": 2068.474,
       "densidade_demografica_hab_km2": 98.15
     },
+    "economia_ibge": {
+      "pib_ano": 2023,
+      "pib_mil_reais": 6588929,
+      "pib_per_capita_reais": 32454.1,
+      "vab_agropecuaria_mil_reais": 0,
+      "vab_industria_mil_reais": 0,
+      "rendimento_medio_mensal_2022_brl": 1245.47,
+      "rendimento_mediano_mensal_2022_brl": 1000.0,
+      "salario_minimo_ref_2022_brl": 1212.0
+    },
     "extrativismo_pevs_2025": {
       "lenha_extraida_m3": 46875
     },
+    "pecuaria_ppm": {
+      "ano": 2025,
+      "bovino": 35865,
+      "suino": 9347,
+      "caprino": 12835,
+      "ovino": 40598,
+      "galinaceos": 86122
+    },
     "ivs_proprio_censo2022": {
-      "ivs": 0.0942,
+      "ivs": 0.1359,
       "indicadores": {
         "prop_domicilios_sem_rede_agua": 0.062,
         "prop_domicilios_esgotamento_inadequado": 0.253,
         "prop_domicilios_lixo_nao_coletado": 0.0538,
-        "prop_domicilios_sem_energia_eletrica": 0.008
+        "prop_carencia_renda": 0.1749
       }
+    },
+    "energia_referencia": {
+      "ceara_pnadc_com_energia_pct": 99.7,
+      "ceara_pnadc_ano": 2025,
+      "censo2010_sem_energia_pct": 0.63
     },
     "agropecuaria_censoagro2017": {
       "total_estabelecimentos": 5321,
@@ -1550,7 +1714,31 @@
         "precipitacao_total_mm": 833.4,
         "registros_horarios": 4465
       },
-      "precipitacao_normal_referencia_mm": 857.7
+      "precipitacao_normal_referencia_mm": 857.7,
+      "completude_2024_pct": 50.8,
+      "serie_2024_valida": false,
+      "deficit_pluviometrico_2024": null,
+      "normal_climatologica_1991_2020": {
+        "codigo_wmo": "82392",
+        "estacao": "Sobral",
+        "uf": "CE",
+        "distanciaKm": 4.77,
+        "anual_mm": 995.6,
+        "mensal_mm": [
+          100.3,
+          138.6,
+          253.5,
+          210.9,
+          168.0,
+          52.1,
+          31.8,
+          4.7,
+          2.3,
+          4.5,
+          4.7,
+          24.2
+        ]
+      }
     },
     "iqm_icms_socioambiental_ipece": {
       "iqm_2026": {
@@ -1599,17 +1787,40 @@
       "area_territorial_km2": 258.788,
       "densidade_demografica_hab_km2": 1105.62
     },
+    "economia_ibge": {
+      "pib_ano": 2023,
+      "pib_mil_reais": 6457543,
+      "pib_per_capita_reais": 22569.35,
+      "vab_agropecuaria_mil_reais": 0,
+      "vab_industria_mil_reais": 0,
+      "rendimento_medio_mensal_2022_brl": 1268.52,
+      "rendimento_mediano_mensal_2022_brl": 1200.0,
+      "salario_minimo_ref_2022_brl": 1212.0
+    },
     "extrativismo_pevs_2025": {
       "lenha_extraida_m3": 520
     },
+    "pecuaria_ppm": {
+      "ano": 2025,
+      "bovino": 13950,
+      "suino": 2450,
+      "caprino": 1068,
+      "ovino": 3752,
+      "galinaceos": 28545
+    },
     "ivs_proprio_censo2022": {
-      "ivs": 0.1699,
+      "ivs": 0.1704,
       "indicadores": {
         "prop_domicilios_sem_rede_agua": 0.0584,
         "prop_domicilios_esgotamento_inadequado": 0.5868,
         "prop_domicilios_lixo_nao_coletado": 0.0263,
-        "prop_domicilios_sem_energia_eletrica": 0.008
+        "prop_carencia_renda": 0.0099
       }
+    },
+    "energia_referencia": {
+      "ceara_pnadc_com_energia_pct": 99.7,
+      "ceara_pnadc_ano": 2025,
+      "censo2010_sem_energia_pct": 0.49
     },
     "agropecuaria_censoagro2017": {
       "total_estabelecimentos": 945,
@@ -1948,7 +2159,31 @@
         "precipitacao_total_mm": 0.0,
         "registros_horarios": 0
       },
-      "precipitacao_normal_referencia_mm": 857.7
+      "precipitacao_normal_referencia_mm": 857.7,
+      "completude_2024_pct": 0.0,
+      "serie_2024_valida": false,
+      "deficit_pluviometrico_2024": null,
+      "normal_climatologica_1991_2020": {
+        "codigo_wmo": "82784",
+        "estacao": "Barbalha",
+        "uf": "CE",
+        "distanciaKm": 10.89,
+        "anual_mm": 1075.8,
+        "mensal_mm": [
+          171.4,
+          226.5,
+          227.1,
+          208.3,
+          42.8,
+          20.6,
+          14.7,
+          5.8,
+          9.3,
+          20.7,
+          42.2,
+          86.4
+        ]
+      }
     },
     "iqm_icms_socioambiental_ipece": {
       "iqm_2026": {
@@ -1997,17 +2232,40 @@
       "area_territorial_km2": 1138.15,
       "densidade_demografica_hab_km2": 115.14
     },
+    "economia_ibge": {
+      "pib_ano": 2023,
+      "pib_mil_reais": 2445567,
+      "pib_per_capita_reais": 18661.33,
+      "vab_agropecuaria_mil_reais": 0,
+      "vab_industria_mil_reais": 0,
+      "rendimento_medio_mensal_2022_brl": 1315.13,
+      "rendimento_mediano_mensal_2022_brl": 1200.0,
+      "salario_minimo_ref_2022_brl": 1212.0
+    },
     "extrativismo_pevs_2025": {
       "lenha_extraida_m3": 12100
     },
+    "pecuaria_ppm": {
+      "ano": 2025,
+      "bovino": 30030,
+      "suino": 8829,
+      "caprino": 5400,
+      "ovino": 15912,
+      "galinaceos": 368000
+    },
     "ivs_proprio_censo2022": {
-      "ivs": 0.1913,
+      "ivs": 0.1918,
       "indicadores": {
         "prop_domicilios_sem_rede_agua": 0.106,
         "prop_domicilios_esgotamento_inadequado": 0.5668,
         "prop_domicilios_lixo_nao_coletado": 0.0846,
-        "prop_domicilios_sem_energia_eletrica": 0.008
+        "prop_carencia_renda": 0.0099
       }
+    },
+    "energia_referencia": {
+      "ceara_pnadc_com_energia_pct": 99.7,
+      "ceara_pnadc_ano": 2025,
+      "censo2010_sem_energia_pct": 0.57
     },
     "agropecuaria_censoagro2017": {
       "total_estabelecimentos": 2643,
@@ -2346,7 +2604,31 @@
         "precipitacao_total_mm": 0.0,
         "registros_horarios": 0
       },
-      "precipitacao_normal_referencia_mm": 857.7
+      "precipitacao_normal_referencia_mm": 857.7,
+      "completude_2024_pct": 0.0,
+      "serie_2024_valida": false,
+      "deficit_pluviometrico_2024": null,
+      "normal_climatologica_1991_2020": {
+        "codigo_wmo": "82784",
+        "estacao": "Barbalha",
+        "uf": "CE",
+        "distanciaKm": 14.11,
+        "anual_mm": 1075.8,
+        "mensal_mm": [
+          171.4,
+          226.5,
+          227.1,
+          208.3,
+          42.8,
+          20.6,
+          14.7,
+          5.8,
+          9.3,
+          20.7,
+          42.2,
+          86.4
+        ]
+      }
     },
     "iqm_icms_socioambiental_ipece": {
       "iqm_2026": {
@@ -2395,17 +2677,40 @@
       "area_territorial_km2": 956.882,
       "densidade_demografica_hab_km2": 25.36
     },
+    "economia_ibge": {
+      "pib_ano": 2023,
+      "pib_mil_reais": 473900,
+      "pib_per_capita_reais": 19529.38,
+      "vab_agropecuaria_mil_reais": 0,
+      "vab_industria_mil_reais": 0,
+      "rendimento_medio_mensal_2022_brl": 948.91,
+      "rendimento_mediano_mensal_2022_brl": 1000.0,
+      "salario_minimo_ref_2022_brl": 1212.0
+    },
     "extrativismo_pevs_2025": {
       "lenha_extraida_m3": 4895
     },
+    "pecuaria_ppm": {
+      "ano": 2025,
+      "bovino": 37494,
+      "suino": 4854,
+      "caprino": 4987,
+      "ovino": 23584,
+      "galinaceos": 61452
+    },
     "ivs_proprio_censo2022": {
-      "ivs": 0.2732,
+      "ivs": 0.3149,
       "indicadores": {
         "prop_domicilios_sem_rede_agua": 0.2147,
         "prop_domicilios_esgotamento_inadequado": 0.567,
         "prop_domicilios_lixo_nao_coletado": 0.3029,
-        "prop_domicilios_sem_energia_eletrica": 0.008
+        "prop_carencia_renda": 0.1749
       }
+    },
+    "energia_referencia": {
+      "ceara_pnadc_com_energia_pct": 99.7,
+      "ceara_pnadc_ano": 2025,
+      "censo2010_sem_energia_pct": 1.01
     },
     "agropecuaria_censoagro2017": {
       "total_estabelecimentos": 2220,
@@ -2744,7 +3049,31 @@
         "precipitacao_total_mm": 494.6,
         "registros_horarios": 4363
       },
-      "precipitacao_normal_referencia_mm": 857.7
+      "precipitacao_normal_referencia_mm": 857.7,
+      "completude_2024_pct": 49.7,
+      "serie_2024_valida": false,
+      "deficit_pluviometrico_2024": null,
+      "normal_climatologica_1991_2020": {
+        "codigo_wmo": "82586",
+        "estacao": "Quixeramobim",
+        "uf": "CE",
+        "distanciaKm": 46.91,
+        "anual_mm": 857.7,
+        "mensal_mm": [
+          80.2,
+          111.0,
+          180.6,
+          189.0,
+          137.7,
+          79.9,
+          45.4,
+          7.0,
+          3.0,
+          2.4,
+          5.3,
+          16.1
+        ]
+      }
     },
     "iqm_icms_socioambiental_ipece": {
       "iqm_2026": {
@@ -2793,17 +3122,40 @@
       "area_territorial_km2": 4010.618,
       "densidade_demografica_hab_km2": 15.27
     },
+    "economia_ibge": {
+      "pib_ano": 2023,
+      "pib_mil_reais": 934349,
+      "pib_per_capita_reais": 15260.41,
+      "vab_agropecuaria_mil_reais": 0,
+      "vab_industria_mil_reais": 0,
+      "rendimento_medio_mensal_2022_brl": 1011.19,
+      "rendimento_mediano_mensal_2022_brl": 800.0,
+      "salario_minimo_ref_2022_brl": 1212.0
+    },
     "extrativismo_pevs_2025": {
       "lenha_extraida_m3": 74750
     },
+    "pecuaria_ppm": {
+      "ano": 2025,
+      "bovino": 59044,
+      "suino": 23242,
+      "caprino": 99716,
+      "ovino": 234034,
+      "galinaceos": 161926
+    },
     "ivs_proprio_censo2022": {
-      "ivs": 0.3304,
+      "ivs": 0.4133,
       "indicadores": {
         "prop_domicilios_sem_rede_agua": 0.3092,
         "prop_domicilios_esgotamento_inadequado": 0.7346,
         "prop_domicilios_lixo_nao_coletado": 0.2697,
-        "prop_domicilios_sem_energia_eletrica": 0.008
+        "prop_carencia_renda": 0.3399
       }
+    },
+    "energia_referencia": {
+      "ceara_pnadc_com_energia_pct": 99.7,
+      "ceara_pnadc_ano": 2025,
+      "censo2010_sem_energia_pct": 1.24
     },
     "agropecuaria_censoagro2017": {
       "total_estabelecimentos": 5327,
@@ -3142,7 +3494,31 @@
         "precipitacao_total_mm": 0.0,
         "registros_horarios": 0
       },
-      "precipitacao_normal_referencia_mm": 857.7
+      "precipitacao_normal_referencia_mm": 857.7,
+      "completude_2024_pct": 0.0,
+      "serie_2024_valida": false,
+      "deficit_pluviometrico_2024": null,
+      "normal_climatologica_1991_2020": {
+        "codigo_wmo": "82683",
+        "estacao": "Tauá",
+        "uf": "CE",
+        "distanciaKm": 0.61,
+        "anual_mm": 715.8,
+        "mensal_mm": [
+          69.1,
+          126.4,
+          160.1,
+          194.5,
+          63.6,
+          32.3,
+          13.1,
+          6.8,
+          9.9,
+          5.8,
+          4.0,
+          30.3
+        ]
+      }
     },
     "iqm_icms_socioambiental_ipece": {
       "iqm_2026": {
@@ -3191,17 +3567,40 @@
       "area_territorial_km2": 3032.39,
       "densidade_demografica_hab_km2": 24.46
     },
+    "economia_ibge": {
+      "pib_ano": 2023,
+      "pib_mil_reais": 1194867,
+      "pib_per_capita_reais": 16108.97,
+      "vab_agropecuaria_mil_reais": 0,
+      "vab_industria_mil_reais": 0,
+      "rendimento_medio_mensal_2022_brl": 1021.45,
+      "rendimento_mediano_mensal_2022_brl": 800.0,
+      "salario_minimo_ref_2022_brl": 1212.0
+    },
     "extrativismo_pevs_2025": {
       "lenha_extraida_m3": 207480
     },
+    "pecuaria_ppm": {
+      "ano": 2025,
+      "bovino": 22219,
+      "suino": 28669,
+      "caprino": 17014,
+      "ovino": 45401,
+      "galinaceos": 89608
+    },
     "ivs_proprio_censo2022": {
-      "ivs": 0.3515,
+      "ivs": 0.4345,
       "indicadores": {
         "prop_domicilios_sem_rede_agua": 0.3458,
         "prop_domicilios_esgotamento_inadequado": 0.7353,
         "prop_domicilios_lixo_nao_coletado": 0.3169,
-        "prop_domicilios_sem_energia_eletrica": 0.008
+        "prop_carencia_renda": 0.3399
       }
+    },
+    "energia_referencia": {
+      "ceara_pnadc_com_energia_pct": 99.7,
+      "ceara_pnadc_ano": 2025,
+      "censo2010_sem_energia_pct": 1.41
     },
     "agropecuaria_censoagro2017": {
       "total_estabelecimentos": 5687,
@@ -3540,7 +3939,31 @@
         "precipitacao_total_mm": 42.6,
         "registros_horarios": 138
       },
-      "precipitacao_normal_referencia_mm": 857.7
+      "precipitacao_normal_referencia_mm": 857.7,
+      "completude_2024_pct": 1.6,
+      "serie_2024_valida": false,
+      "deficit_pluviometrico_2024": null,
+      "normal_climatologica_1991_2020": {
+        "codigo_wmo": "82586",
+        "estacao": "Quixeramobim",
+        "uf": "CE",
+        "distanciaKm": 90.71,
+        "anual_mm": 857.7,
+        "mensal_mm": [
+          80.2,
+          111.0,
+          180.6,
+          189.0,
+          137.7,
+          79.9,
+          45.4,
+          7.0,
+          3.0,
+          2.4,
+          5.3,
+          16.1
+        ]
+      }
     },
     "iqm_icms_socioambiental_ipece": {
       "iqm_2026": {
@@ -3589,17 +4012,40 @@
       "area_territorial_km2": 838.115,
       "densidade_demografica_hab_km2": 86.77
     },
+    "economia_ibge": {
+      "pib_ano": 2023,
+      "pib_mil_reais": 1334364,
+      "pib_per_capita_reais": 18349.34,
+      "vab_agropecuaria_mil_reais": 0,
+      "vab_industria_mil_reais": 0,
+      "rendimento_medio_mensal_2022_brl": 1074.31,
+      "rendimento_mediano_mensal_2022_brl": 906.0,
+      "salario_minimo_ref_2022_brl": 1212.0
+    },
     "extrativismo_pevs_2025": {
       "lenha_extraida_m3": 536
     },
+    "pecuaria_ppm": {
+      "ano": 2025,
+      "bovino": 7478,
+      "suino": 7367,
+      "caprino": 2845,
+      "ovino": 12786,
+      "galinaceos": 2225570
+    },
     "ivs_proprio_censo2022": {
-      "ivs": 0.4032,
+      "ivs": 0.4643,
       "indicadores": {
         "prop_domicilios_sem_rede_agua": 0.487,
         "prop_domicilios_esgotamento_inadequado": 0.9565,
         "prop_domicilios_lixo_nao_coletado": 0.1614,
-        "prop_domicilios_sem_energia_eletrica": 0.008
+        "prop_carencia_renda": 0.2525
       }
+    },
+    "energia_referencia": {
+      "ceara_pnadc_com_energia_pct": 99.7,
+      "ceara_pnadc_ano": 2025,
+      "censo2010_sem_energia_pct": 1.37
     },
     "agropecuaria_censoagro2017": {
       "total_estabelecimentos": 2537,
@@ -3938,7 +4384,31 @@
         "precipitacao_total_mm": 42.6,
         "registros_horarios": 138
       },
-      "precipitacao_normal_referencia_mm": 857.7
+      "precipitacao_normal_referencia_mm": 857.7,
+      "completude_2024_pct": 1.6,
+      "serie_2024_valida": false,
+      "deficit_pluviometrico_2024": null,
+      "normal_climatologica_1991_2020": {
+        "codigo_wmo": "82397",
+        "estacao": "Fortaleza",
+        "uf": "CE",
+        "distanciaKm": 48.25,
+        "anual_mm": 1608.4,
+        "mensal_mm": [
+          119.1,
+          204.6,
+          323.1,
+          356.1,
+          255.6,
+          141.8,
+          94.7,
+          21.8,
+          22.7,
+          13.0,
+          11.8,
+          44.1
+        ]
+      }
     },
     "iqm_icms_socioambiental_ipece": {
       "iqm_2026": {
