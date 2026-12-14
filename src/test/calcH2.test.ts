@@ -4,6 +4,7 @@ import {
   limiteEstequiometricoRotaB,
   calcRotaA,
   calcRotaB,
+  calcBiogasRebanhoPPM,
   CONSTANTES_H2,
 } from "@/lib/calcH2";
 
@@ -65,6 +66,19 @@ describe("Módulo de Cálculo H2 — calcH2.ts", () => {
       expect(calcRotaA(1000, 10, 0.2, 1.2, 0.085, 16.8)).toBeNull(); // u_i >= 1
       expect(calcRotaA(1000, 10, 0.2, 0, -0.05, 16.8)).toBeNull();
     });
+
+    it("não deve descontar umidade duas vezes para Palma Forrageira quando Y_i já está em matéria seca (15 t MS/ha/ano)", () => {
+      // Palma: 100 ha, Y_i = 15.0 t matéria seca/ha/ano, f_i = 1.0, u_i = 0, y_H2 = 0.085, PCI = 14.5 MJ/kg
+      // 100 * 15.0 * 1.0 * 1000 * 0.085 = 127.500 kg H2/ano
+      const resBaseSeca = calcRotaA(100, 15.0, 1.0, 0, 0.085, 14.5);
+      // Equivalente em biomassa fresca a 91% de umidade (~166.67 t/ha/ano): 166.6667 * (1 - 0.91) = 15.0 t MS/ha/ano
+      const resBaseFresca = calcRotaA(100, 15.0 / (1 - 0.91), 1.0, 0.91, 0.085, 14.5);
+
+      expect(resBaseSeca).not.toBeNull();
+      expect(resBaseFresca).not.toBeNull();
+      expect(resBaseSeca!.massa_h2_kg_ano).toBe(127500);
+      expect(resBaseFresca!.massa_h2_kg_ano).toBeCloseTo(resBaseSeca!.massa_h2_kg_ano, 0);
+    });
   });
 
   describe("3. Rota B — Reforma a Vapor de Biogás (BSR)", () => {
@@ -113,6 +127,18 @@ describe("Módulo de Cálculo H2 — calcH2.ts", () => {
       expect(CONSTANTES_H2.DENSIDADE_CH4_NM3).toBe(0.657);
       expect(CONSTANTES_H2.MJ_POR_MWH).toBe(3600);
       expect(CONSTANTES_H2.RAZAO_H2O_H2).toBeCloseTo(8.936, 2);
+    });
+
+    it("deve calcular potencial teórico de CH4 a partir de rebanhos reais (IPCC 2019)", () => {
+      const res = calcBiogasRebanhoPPM(
+        { bovino: 55034, suino: 7845, caprino: 21542, ovino: 55845 },
+        0.15,
+        0.65
+      );
+      expect(res).not.toBeNull();
+      expect(res!.ch4_bruto_nm3_ano).toBeGreaterThan(res!.ch4_recuperavel_nm3_ano);
+      expect(res!.ch4_recuperavel_nm3_ano).toBeGreaterThan(0);
+      expect(res!.detalhePorEspecie.length).toBe(4);
     });
   });
 });

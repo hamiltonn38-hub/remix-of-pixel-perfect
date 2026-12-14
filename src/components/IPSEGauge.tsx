@@ -3,15 +3,25 @@ interface IPSEGaugeProps {
   value: number | null | undefined;
   /** Valor bruto do IPSE em GJ/ano */
   rawIpse?: number | null;
+  /** Rótulo da lente analítica ativa */
+  lensLabel?: string;
+  /** Equação exibida abaixo do valor */
+  equationLabel?: string;
   size?: number;
 }
 
-export default function IPSEGauge({ value, rawIpse, size = 180 }: IPSEGaugeProps) {
+export default function IPSEGauge({
+  value,
+  rawIpse,
+  lensLabel = "IPSE Normalizado (0–1, relativo ao grupo)",
+  equationLabel = "PEL / IVS*",
+  size = 180,
+}: IPSEGaugeProps) {
   const isAvailable = value !== null && value !== undefined && !isNaN(value);
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
   const progress = isAvailable ? Math.min(Math.max(value, 0), 1) : 0;
-  const offset = circumference * (1 - progress * 0.75); // 270 deg arc
+  const offset = circumference * (1 - progress * 0.75);
 
   const getColor = (v: number) => {
     if (v < 0.3) return "hsl(var(--gauge-red))";
@@ -22,14 +32,14 @@ export default function IPSEGauge({ value, rawIpse, size = 180 }: IPSEGaugeProps
   const label = !isAvailable
     ? "Não calculável"
     : value < 0.3
-    ? "Baixo"
+    ? "Baixo (rel.)"
     : value < 0.6
-    ? "Moderado"
-    : "Alto";
+    ? "Moderado (rel.)"
+    : "Alto (rel.)";
 
   const formatRaw = (val: number) => {
     if (val >= 1_000_000) {
-      return `${(val / 1_000_000).toFixed(1)}M GJ/ano`;
+      return `${(val / 1_000_000).toFixed(2)}M GJ/ano`;
     }
     if (val >= 1_000) {
       return `${(val / 1_000).toFixed(0)}k GJ/ano`;
@@ -45,7 +55,6 @@ export default function IPSEGauge({ value, rawIpse, size = 180 }: IPSEGaugeProps
         viewBox="0 0 100 84"
         className="block"
       >
-        {/* Background arc */}
         <circle
           cx="50"
           cy="46"
@@ -58,7 +67,6 @@ export default function IPSEGauge({ value, rawIpse, size = 180 }: IPSEGaugeProps
           strokeLinecap="round"
           transform="rotate(135 50 46)"
         />
-        {/* Value arc */}
         {isAvailable && (
           <circle
             cx="50"
@@ -74,7 +82,6 @@ export default function IPSEGauge({ value, rawIpse, size = 180 }: IPSEGaugeProps
             className="transition-all duration-1000 ease-out"
           />
         )}
-        {/* Value text */}
         <text
           x="50"
           y="43"
@@ -87,16 +94,16 @@ export default function IPSEGauge({ value, rawIpse, size = 180 }: IPSEGaugeProps
           x="50"
           y="56"
           textAnchor="middle"
-          className="fill-muted-foreground text-[8px] font-semibold uppercase tracking-wider"
+          className="fill-muted-foreground text-[7.5px] font-semibold uppercase tracking-wider"
         >
           {label}
         </text>
       </svg>
-      <div className="mt-2 text-center">
-        <p className="text-xs font-semibold text-foreground tracking-tight">IPSE Normalizado (0–1)</p>
+      <div className="mt-1 text-center">
+        <p className="text-xs font-semibold text-foreground tracking-tight">{lensLabel}</p>
         {rawIpse !== undefined && rawIpse !== null && (
           <p className="text-[10px] text-muted-foreground mt-0.5 font-medium">
-            Bruto: {formatRaw(rawIpse)} (PEL / IVS*)
+            Bruto: {formatRaw(rawIpse)} ({equationLabel})
           </p>
         )}
       </div>

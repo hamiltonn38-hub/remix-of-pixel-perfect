@@ -3,6 +3,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Leaf, Recycle, Users, BarChart3,
   Gauge, SlidersHorizontal, FileText, Menu, X, Droplets,
+  ArrowLeftRight, BookOpen,
 } from "lucide-react";
 import SobreModal from "@/components/SobreModal";
 
@@ -14,7 +15,9 @@ const navItems = [
   { path: "/modulo-4", label: "IV — Monitoramento", icon: BarChart3 },
   { path: "/ipse", label: "IPSE", icon: Gauge },
   { path: "/simulador", label: "Simulador de Cenários", icon: SlidersHorizontal },
+  { path: "/comparar", label: "Comparar Municípios", icon: ArrowLeftRight },
   { path: "/relatorios", label: "Relatórios", icon: FileText },
+  { path: "/guia", label: "Guia & Glossário", icon: BookOpen },
 ];
 
 export default function AppSidebar() {
@@ -23,13 +26,16 @@ export default function AppSidebar() {
 
   return (
     <>
-      {/* Mobile toggle */}
+      {/* Mobile toggle (oculto quando drawer aberto para não sobrepor o logo) */}
       <button
-        onClick={() => setOpen(!open)}
-        className="fixed top-4 left-4 z-50 lg:hidden bg-sidebar text-sidebar-foreground p-2 rounded-lg shadow-lg"
+        type="button"
+        onClick={() => setOpen(true)}
+        className={`fixed top-4 left-4 z-50 lg:hidden bg-sidebar text-sidebar-foreground p-2 rounded-lg shadow-lg ${
+          open ? "hidden" : ""
+        }`}
         aria-label="Menu"
       >
-        {open ? <X size={22} /> : <Menu size={22} />}
+        <Menu size={22} />
       </button>
 
       {/* Overlay */}
@@ -44,7 +50,7 @@ export default function AppSidebar() {
         } lg:translate-x-0 lg:static lg:z-auto`}
       >
         {/* Header */}
-        <div className="p-5 border-b border-sidebar-border">
+        <div className="p-5 border-b border-sidebar-border flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Droplets className="text-sidebar-primary" size={28} />
             <div>
@@ -54,6 +60,14 @@ export default function AppSidebar() {
               </p>
             </div>
           </div>
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            className="lg:hidden p-1.5 rounded-md text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
+            aria-label="Fechar menu"
+          >
+            <X size={20} />
+          </button>
         </div>
 
         {/* Nav */}

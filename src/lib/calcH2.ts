@@ -1,10 +1,10 @@
 /**
  * MÓDULO DE CÁLCULO DE HIDROGÊNIO (H2) — PLATAFORMA PITS
  * Baseado no modelo termodinâmico e estequiométrico formal (docs/CATALOGO_H2.md)
- * 
+ *
  * Rota A: Gaseificação termoquímica de biomassa lenhosa / resíduos lignocelulósicos
- * Rota B: Reforma a vapor de biogás (BSR) de dejetos pecuários
- * 
+ * Rota B: Reforma a vapor de biogás (BSR) + potencial teórico de biogás por rebanhos (IBGE PPM + IPCC 2019)
+ *
  * Regra de Ouro: Proibido inventar dados.
  * Todas as equações obedecem à primeira lei da termodinâmica e limites estequiométricos elementares.
  */
@@ -55,14 +55,113 @@ export const CONSTANTES_H2 = {
   MJ_POR_MWH: 3600,
 } as const;
 
+export interface RebanhoPPMInput {
+  bovino: number;
+  suino: number;
+  caprino: number;
+  ovino: number;
+}
+
+export interface BiogasEspecieDetalhe {
+  especie: string;
+  cabecas: number;
+  vs_kg_cab_dia: number;
+  b0_m3_ch4_kg_vs: number;
+  ch4_bruto_nm3_ano: number;
+  ch4_recuperavel_nm3_ano: number;
+  fonte: string;
+}
+
+export interface BiogasRebanhoResult {
+  ch4_bruto_nm3_ano: number;
+  ch4_recuperavel_nm3_ano: number;
+  fator_coleta: number;
+  eficiencia_biodigestor: number;
+  detalhePorEspecie: BiogasEspecieDetalhe[];
+}
+
+/**
+ * Parâmetros IPCC (2019 Refinement, Vol. 4, Ch. 10, Tables 10.13A, 10A-5/7/9 & 10.16A — América Latina)
+ * VS (kg sólidos voláteis / cabeça / dia) calculado pela taxa por 1.000 kg de massa viva × peso vivo típico LA:
+ * - Bovino ("Other Cattle" LA: 8.5 kg VS/1000kg/dia × 330 kg = 2.805 kg VS/cab/dia; B0 = 0.17 m³ CH4/kg VS)
+ * - Suíno ("Market Swine" LA: 0.30 kg VS/cab/dia, Table 10A-7; B0 = 0.29 m³ CH4/kg VS)
+ * - Ovino ("Sheep" developing/LA: 8.3 kg VS/1000kg/dia × 28 kg = 0.232 kg VS/cab/dia; B0 = 0.13 m³ CH4/kg VS)
+ * - Caprino ("Goats" developing/LA: 10.4 kg VS/1000kg/dia × 30 kg = 0.312 kg VS/cab/dia; B0 = 0.13 m³ CH4/kg VS)
+ */
+export const PARAMETROS_BIOGAS_IPCC_LA = {
+  bovino: {
+    label: "Bovinos",
+    vs_kg_cab_dia: 2.805,
+    b0_m3_ch4_kg_vs: 0.17,
+    fonte: "IPCC (2019) Vol. 4 Ch. 10 — Tables 10.13A & 10.16A (Other Cattle, América Latina)",
+  },
+  suino: {
+    label: "Suínos",
+    vs_kg_cab_dia: 0.30,
+    b0_m3_ch4_kg_vs: 0.29,
+    fonte: "IPCC (2019) / IPCC (2006) Table 10A-7 (Market Swine, América Latina)",
+  },
+  caprino: {
+    label: "Caprinos",
+    vs_kg_cab_dia: 0.312,
+    b0_m3_ch4_kg_vs: 0.13,
+    fonte: "IPCC (2019) Vol. 4 Ch. 10 — Tables 10.13A & 10.16A (Goats, regiões em desenvolvimento)",
+  },
+  ovino: {
+    label: "Ovinos",
+    vs_kg_cab_dia: 0.232,
+    b0_m3_ch4_kg_vs: 0.13,
+    fonte: "IPCC (2019) Vol. 4 Ch. 10 — Tables 10.13A & 10.16A (Sheep, regiões em desenvolvimento)",
+  },
+} as const;
+
+/**
+ * Calcula o potencial teórico de metano biogênico (Nm³ CH₄/ano) a partir do efetivo real
+ * de rebanhos municipais (IBGE PPM) ponderado pelo fator de confinamento/coleta e eficiência de biodigestão.
+ */
+export function calcBiogasRebanhoPPM(
+  rebanho: RebanhoPPMInput | null | undefined,
+  fatorColeta = 0.15,
+  eficienciaBiodigestor = 0.65
+): BiogasRebanhoResult | null {
+  if (!rebanho) return null;
+  if (fatorColeta < 0 || fatorColeta > 1 || eficienciaBiodigestor < 0 || eficienciaBiodigestor > 1) {
+    return null;
+  }
+
+  const keys: (keyof RebanhoPPMInput)[] = ["bovino", "suino", "caprino", "ovino"];
+  const detalhePorEspecie: BiogasEspecieDetalhe[] = keys.map((k) => {
+    const cab = Math.max(0, rebanho[k] || 0);
+    const p = PARAMETROS_BIOGAS_IPCC_LA[k];
+    const ch4Bruto = cab * p.vs_kg_cab_dia * 365 * p.b0_m3_ch4_kg_vs;
+    const ch4Rec = ch4Bruto * fatorColeta * eficienciaBiodigestor;
+    return {
+      especie: p.label,
+      cabecas: cab,
+      vs_kg_cab_dia: p.vs_kg_cab_dia,
+      b0_m3_ch4_kg_vs: p.b0_m3_ch4_kg_vs,
+      ch4_bruto_nm3_ano: Math.round(ch4Bruto),
+      ch4_recuperavel_nm3_ano: Math.round(ch4Rec),
+      fonte: p.fonte,
+    };
+  });
+
+  const ch4_bruto_nm3_ano = detalhePorEspecie.reduce((s, d) => s + d.ch4_bruto_nm3_ano, 0);
+  const ch4_recuperavel_nm3_ano = detalhePorEspecie.reduce((s, d) => s + d.ch4_recuperavel_nm3_ano, 0);
+
+  return {
+    ch4_bruto_nm3_ano,
+    ch4_recuperavel_nm3_ano,
+    fator_coleta: fatorColeta,
+    eficiencia_biodigestor: eficienciaBiodigestor,
+    detalhePorEspecie,
+  };
+}
+
 /**
  * Calcula o limite estequiométrico máximo teórico da Rota A (kg H2 / kg biomassa seca).
  * Fórmula empírica da biomassa: CH_m O_n
  * Reação com WGS total: CH_m O_n + (2 - n) H2O -> CO2 + (2 - n + m/2) H2
- * 
- * @param C_pct Percentual de Carbono base seca (ex: 47.0)
- * @param H_pct Percentual de Hidrogênio base seca (ex: 5.8)
- * @param O_pct Percentual de Oxigênio base seca (ex: 43.0)
  */
 export function limiteEstequiometricoRotaA(C_pct: number, H_pct: number, O_pct: number): number {
   if (C_pct <= 0 || H_pct < 0 || O_pct < 0 || isNaN(C_pct) || isNaN(H_pct) || isNaN(O_pct)) {
@@ -70,7 +169,7 @@ export function limiteEstequiometricoRotaA(C_pct: number, H_pct: number, O_pct: 
   }
   const m = (H_pct / CONSTANTES_H2.MASSA_MOLAR_H) / (C_pct / CONSTANTES_H2.MASSA_MOLAR_C);
   const n = (O_pct / CONSTANTES_H2.MASSA_MOLAR_O) / (C_pct / CONSTANTES_H2.MASSA_MOLAR_C);
-  
+
   const Y_mol = 2 - n + m / 2;
   if (Y_mol <= 0) return 0;
 
@@ -80,8 +179,7 @@ export function limiteEstequiometricoRotaA(C_pct: number, H_pct: number, O_pct: 
 
 /**
  * Retorna o limite estequiométrico máximo da Rota B:
- * CH4 + 2 H2O -> CO2 + 4 H2
- * Retorna 4.0 mol H2 / mol CH4 (equivalente a 0.5027 kg H2 / kg CH4).
+ * CH4 + 2 H2O -> CO2 + 4 H2 -> 4.0 mol H2 / mol CH4.
  */
 export function limiteEstequiometricoRotaB(): number {
   return 4.0;
@@ -89,13 +187,6 @@ export function limiteEstequiometricoRotaB(): number {
 
 /**
  * Calcula o potencial de H2 da Rota A (Gaseificação de biomassa sólida).
- * 
- * @param areaHa Área elegível em hectares (MapBiomas)
- * @param Y_i Produtividade anual de biomassa seca (t·ha⁻¹·ano⁻¹)
- * @param f_i Fração colhível sustentável (ex: 0.20 para corte seletivo em talhões)
- * @param u_i Teor de umidade base úmida (0 se biomassa já estiver em base seca)
- * @param y_H2 Rendimento tecnológico de H2 (kg H2 / kg biomassa seca)
- * @param pci_biomassa Poder calorífico inferior da biomassa seca (MJ/kg)
  */
 export function calcRotaA(
   areaHa: number | null | undefined,
@@ -125,7 +216,7 @@ export function calcRotaA(
   // Potencial Energético Local em H2 (MWh PCI/ano)
   const pel_h2_mwh_ano = (massa_h2_kg_ano * CONSTANTES_H2.PCI_H2) / CONSTANTES_H2.MJ_POR_MWH;
 
-  // Demanda mínima estequiométrica de água de reação (m³/ano) (1 m³ água ≈ 1000 kg)
+  // Demanda mínima estequiométrica de água de reação (m³/ano)
   const demanda_agua_m3_ano = (massa_h2_kg_ano * CONSTANTES_H2.RAZAO_H2O_H2) / 1000;
 
   // Eficiência de conversão térmica (%)
@@ -141,10 +232,6 @@ export function calcRotaA(
 
 /**
  * Calcula o potencial de H2 da Rota B (Reforma a vapor de biogás / metano biogênico).
- * 
- * @param volumeCH4_Nm3 Volume anual de CH4 em Nm³/ano
- * @param rendimento_mol Rendimento da reação de reforma (mol H2 / mol CH4, faixa 2.4 - 2.95)
- * @param perda_psa Fração de perda na purificação PSA (ex: 0.18 para perda de 18% / 82% recuperação)
  */
 export function calcRotaB(
   volumeCH4_Nm3: number | null | undefined,
@@ -159,22 +246,11 @@ export function calcRotaB(
     return null;
   }
 
-  // Massa de CH4 alimentada (kg/ano)
   const massa_ch4_kg = volumeCH4_Nm3 * CONSTANTES_H2.DENSIDADE_CH4_NM3;
-
-  // Massa de H2 bruta gerada pela reação (kg/ano)
   const massa_h2_bruto = massa_ch4_kg * rendimento_mol * (CONSTANTES_H2.MASSA_MOLAR_H2 / CONSTANTES_H2.MASSA_MOLAR_CH4);
-
-  // Massa de H2 líquida recuperada após purificação PSA (kg/ano)
   const massa_h2_kg_ano = massa_h2_bruto * (1 - perda_psa);
-
-  // Potencial Energético Local em H2 (MWh PCI/ano)
   const pel_h2_mwh_ano = (massa_h2_kg_ano * CONSTANTES_H2.PCI_H2) / CONSTANTES_H2.MJ_POR_MWH;
-
-  // Demanda mínima estequiométrica de água de reação (m³/ano)
   const demanda_agua_m3_ano = (massa_h2_kg_ano * CONSTANTES_H2.RAZAO_H2O_H2) / 1000;
-
-  // Eficiência de conversão térmica (%) = (Energia H2 líquida / Energia CH4 entrada) * 100
   const eficiencia_conversao_pct = ((massa_h2_kg_ano * CONSTANTES_H2.PCI_H2) / (massa_ch4_kg * CONSTANTES_H2.PCI_CH4)) * 100;
 
   return {

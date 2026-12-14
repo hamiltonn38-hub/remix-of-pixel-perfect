@@ -1,19 +1,14 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { usePits } from "@/context/PitsContext";
 import {
   calcRotaA,
   calcRotaB,
-  limiteEstequiometricoRotaA,
+  calcBiogasRebanhoPPM,
   limiteEstequiometricoRotaB,
-  CONSTANTES_H2,
-  RotaAResult,
-  RotaBResult,
 } from "@/lib/calcH2";
 import {
   TECNOLOGIAS_H2,
   ESPECIES_H2,
-  TecnologiaH2Info,
-  EspecieH2Info,
 } from "@/data/h2ParametrosData";
 import {
   Atom,
@@ -23,9 +18,6 @@ import {
   Info,
   ExternalLink,
   AlertTriangle,
-  Layers,
-  Activity,
-  Gauge,
 } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
@@ -36,20 +28,21 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
-import FonteInfo from "@/components/FonteInfo";
+import IndicadorExplicado from "@/components/IndicadorExplicado";
 import Detalhes from "@/components/Detalhes";
 
 export default function H2SimuladorCard() {
-  const { selectedMunicipio: m } = usePits();
+  const { selectedMunicipio: m, litParams } = usePits();
 
-  // Estado dos controles
   const [rota, setRota] = useState<"ROTA_A" | "ROTA_B">("ROTA_A");
   const [tecnologiaId, setTecnologiaId] = useState<string>("gasificacao_vapor");
   const [especieId, setEspecieId] = useState<string>("sabia");
   const [fracaoManejo, setFracaoManejo] = useState<number>(0.20);
-  const [volumeCH4Simulado, setVolumeCH4Simulado] = useState<number>(100000);
+  const [areaPalmaHa, setAreaPalmaHa] = useState<number>(250);
+  const [fatorColetaRebanho, setFatorColetaRebanho] = useState<number>(0.15);
+  const [modoBiogas, setModoBiogas] = useState<"ppm" | "manual">("ppm");
+  const [volumeCH4Manual, setVolumeCH4Manual] = useState<number>(100000);
 
-  // Tecnologias filtradas
   const tecnologiasRotaA = useMemo(
     () => TECNOLOGIAS_H2.filter((t) => t.rota === "ROTA_A"),
     []
@@ -63,35 +56,50 @@ export default function H2SimuladorCard() {
     [especieId]
   );
 
-  // Cálculos Rota A
+  const isCultivoAgricola = especieAtual.tipoBiomassa === "cultivo_agricola";
+
+  // Produtividade coerente com a espécie: Caatinga nativa usa litParams.Y_i (padrão 2,1 t/ha/ano PMFS);
+  // Palma forrageira usa área agrícola simulada (não vegetação nativa!) e produtividade seca de cultivo (15 t/ha/ano).
+  const areaBaseRotaA = isCultivoAgricola ? areaPalmaHa : m.area_nativa_ha;
+  const fracaoEfetiva = isCultivoAgricola ? 1.0 : fracaoManejo;
+  const produtividadeBase = isCultivoAgricola
+    ? especieAtual.produtividadeRef_t_ha_ano
+    : litParams.Y_i;
+  // produtividadeBase (litParams.Y_i para nativa e produtividadeRef_t_ha_ano = 15,0 t/ha/ano para palma)
+  // já é expressa em MATÉRIA SECA (para palma, 15,0 t MS/ha/ano ≈ ~167 t/ha/ano frescos a 91% de umidade),
+  // portanto u_i = 0 evita descontar (1 - 0,91) duas vezes em calcRotaA.
+  const umidadeBase = 0;
+
   const resultadosRotaA = useMemo(() => {
-    const areaHa = m.area_nativa_ha;
-    const Yi = 10.0; // t/ha/ano base seca (valor de referência da literatura)
     const pci = especieAtual.pci_mj_kg.tipico;
-
-    const min = calcRotaA(areaHa, Yi, fracaoManejo, 0, tecnologiaAtual.rendimento.min, pci);
-    const tipico = calcRotaA(areaHa, Yi, fracaoManejo, 0, tecnologiaAtual.rendimento.tipico, pci);
-    const max = calcRotaA(areaHa, Yi, fracaoManejo, 0, tecnologiaAtual.rendimento.max, pci);
-
+    const min = calcRotaA(areaBaseRotaA, produtividadeBase, fracaoEfetiva, umidadeBase, tecnologiaAtual.rendimento.min, pci);
+    const tipico = calcRotaA(areaBaseRotaA, produtividadeBase, fracaoEfetiva, umidadeBase, tecnologiaAtual.rendimento.tipico, pci);
+    const max = calcRotaA(areaBaseRotaA, produtividadeBase, fracaoEfetiva, umidadeBase, tecnologiaAtual.rendimento.max, pci);
     return { min, tipico, max };
-  }, [m.area_nativa_ha, fracaoManejo, tecnologiaAtual, especieAtual]);
+  }, [areaBaseRotaA, produtividadeBase, fracaoEfetiva, umidadeBase, tecnologiaAtual, especieAtual]);
 
-  // Cálculos Rota B
+  // Potencial teórico de metano a partir dos rebanhos reais do IBGE PPM (IPCC 2019)
+  const biogasRebanho = useMemo(
+    () => calcBiogasRebanhoPPM(m.pecuaria_ppm, fatorColetaRebanho, 0.65),
+    [m.pecuaria_ppm, fatorColetaRebanho]
+  );
+
+  const volumeCH4Ativo =
+    modoBiogas === "ppm"
+      ? (biogasRebanho?.ch4_recuperavel_nm3_ano ?? 0)
+      : volumeCH4Manual;
+
   const resultadosRotaB = useMemo(() => {
     const tecBiogas = TECNOLOGIAS_H2.find((t) => t.id === "reforma_biogas")!;
-    // Conservador: menor rendimento (2.40), maior perda PSA (0.25)
-    const min = calcRotaB(volumeCH4Simulado, tecBiogas.rendimento.min, 0.25);
-    // Típico: rendimento típico (2.75), perda PSA típica (0.18)
-    const tipico = calcRotaB(volumeCH4Simulado, tecBiogas.rendimento.tipico, 0.18);
-    // Otimista: maior rendimento (2.95), menor perda PSA (0.10)
-    const max = calcRotaB(volumeCH4Simulado, tecBiogas.rendimento.max, 0.10);
-
+    const min = calcRotaB(volumeCH4Ativo, tecBiogas.rendimento.min, 0.25);
+    const tipico = calcRotaB(volumeCH4Ativo, tecBiogas.rendimento.tipico, 0.18);
+    const max = calcRotaB(volumeCH4Ativo, tecBiogas.rendimento.max, 0.10);
     return { min, tipico, max };
-  }, [volumeCH4Simulado]);
+  }, [volumeCH4Ativo]);
 
   return (
     <div className="pits-card space-y-5 border-primary/20 shadow-sm">
-      {/* 1. Cabeçalho com Rótulo Fixo Obrigatório (Diretriz Inviolável) */}
+      {/* Cabeçalho com Aviso Metodológico Obrigatório (Guarda b) */}
       <div className="space-y-2">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -103,14 +111,41 @@ export default function H2SimuladorCard() {
                 Simulação de Potencial de Hidrogênio Renovável (H₂ de Biomassa)
               </h2>
               <p className="text-xs text-muted-foreground">
-                Modelagem estequiométrica e termoquímica baseada em dados reais municipais
+                Modelagem estequiométrica e termoquímica isolada do IPSE (ΔIPSE = 0)
               </p>
             </div>
           </div>
 
+          <IndicadorExplicado
+            titulo="Simulador de Hidrogênio (Rota A e Rota B)"
+            compact
+            oQueMede="Estima o potencial teórico-tecnológico de hidrogênio (H₂) por gaseificação de biomassa sólida (Rota A) ou reforma a vapor de biogás (Rota B), respeitando a conservação de massa e energia."
+            oQueIndicaAqui={
+              rota === "ROTA_A"
+                ? `Para ${especieAtual.nomePopular} em ${m.municipio}, o regime típico projeta ${
+                    resultadosRotaA.tipico?.massa_h2_kg_ano
+                      ? (resultadosRotaA.tipico.massa_h2_kg_ano / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })
+                      : "—"
+                  } t H₂/ano e exige pelo menos ${
+                    resultadosRotaA.tipico?.demanda_agua_m3_ano.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) ?? "—"
+                  } m³/ano de água apenas para a reação química.`
+                : `Com base no rebanho real do IBGE PPM em ${m.municipio} (${(
+                    m.pecuaria_ppm.bovino +
+                    m.pecuaria_ppm.caprino +
+                    m.pecuaria_ppm.ovino +
+                    m.pecuaria_ppm.suino
+                  ).toLocaleString("pt-BR")} cabeças) e coleta de ${(fatorColetaRebanho * 100).toFixed(0)}%, o potencial teórico recuperável de CH₄ é ${volumeCH4Ativo.toLocaleString("pt-BR")} Nm³/ano.`
+            }
+            comoAfetaPlanejamento={[
+              "Permite comparar a escala energética teórica e verificar se há restrição hídrica no semiárido antes de propor projetos-piloto.",
+              "Não altera o IPSE oficial municipal e não pressupõe viabilidade comercial imediata.",
+            ]}
+            formula="Rota A: M_H2 = A·Y·f·(1-u)·y_H2 | Rota B: CH₄ + 2 H₂O → CO₂ + 4 H₂ | PCI(H₂) = 120 MJ/kg"
+            fonte="IEA Bioenergy Task 33; Maggio et al. (2024); Alves et al. (2013); IPCC (2019); IBGE PPM"
+            limitacoes="Não modela CAPEX/OPEX, logística de coleta nem purificação hídrica completa (apenas água estequiométrica mínima de reação)."
+          />
         </div>
 
-        {/* Banner Fixo Obrigatório */}
         <div className="p-2.5 rounded-md bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs flex items-center gap-2 font-medium">
           <AlertTriangle size={16} className="shrink-0" />
           <span>
@@ -119,7 +154,7 @@ export default function H2SimuladorCard() {
         </div>
       </div>
 
-      {/* 2. Seleção de Rota Tecnológica */}
+      {/* Seleção de Rota Tecnológica */}
       <Tabs
         value={rota}
         onValueChange={(v) => {
@@ -144,13 +179,12 @@ export default function H2SimuladorCard() {
 
         {/* -------------------- CONTEÚDO ROTA A -------------------- */}
         <TabsContent value="ROTA_A" className="space-y-4 mt-4">
-          {/* Controles de Entrada */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-3.5 bg-muted/30 rounded-lg border border-border/60">
             {/* Seletor de Tecnologia */}
-            <div tabIndex={0} className="group space-y-1.5 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <div className="space-y-1.5">
               <label className="text-xs font-semibold text-foreground flex items-center justify-between">
                 <span>Tecnologia de Conversão</span>
-                <span className="text-[10px] px-1.5 py-0.2 rounded bg-primary/10 text-primary font-mono">
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono">
                   TRL {tecnologiaAtual.trl.tipico} (IEA)
                 </span>
               </label>
@@ -166,13 +200,11 @@ export default function H2SimuladorCard() {
                   ))}
                 </SelectContent>
               </Select>
-              <p className="pits-reveal text-[10px] text-muted-foreground line-clamp-1">
-                {tecnologiaAtual.condicoes}
-              </p>
+              <p className="text-[10px] text-muted-foreground">{tecnologiaAtual.condicoes}</p>
             </div>
 
-            {/* Seletor de Espécie Florestal / Resíduo */}
-            <div tabIndex={0} className="group space-y-1.5 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            {/* Seletor de Espécie */}
+            <div className="space-y-1.5">
               <label className="text-xs font-semibold text-foreground flex items-center justify-between">
                 <span>Espécie / Matéria-Prima</span>
                 <span className="text-[10px] text-muted-foreground font-mono">
@@ -191,45 +223,81 @@ export default function H2SimuladorCard() {
                   ))}
                 </SelectContent>
               </Select>
-              <p className="pits-reveal text-[10px] text-muted-foreground">
+              <p className="text-[10px] text-muted-foreground">
                 Base seca: C {especieAtual.carbono_pct}%, H {especieAtual.hidrogenio_pct}%, O {especieAtual.oxigenio_pct}%
+                {isCultivoAgricola ? ` • Umidade na colheita: ${especieAtual.umidade_colheita_pct.tipico}%` : ""}
               </p>
             </div>
 
-            {/* Slider de Fração Sustentável de Manejo (f_i) */}
-            <div tabIndex={0} className="group space-y-1.5 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <div className="flex justify-between items-center text-xs font-semibold">
-                <span>Fração sob Manejo Sustentável (fᵢ)</span>
-                <span className="text-primary font-mono">{(fracaoManejo * 100).toFixed(0)}% da área</span>
+            {/* Controle condicional: Fração PMFS para Caatinga nativa OU Área Cultivada para Palma */}
+            {isCultivoAgricola ? (
+              <div className="space-y-1.5">
+                <div className="flex justify-between items-center text-xs font-semibold">
+                  <span>Área Cultivada Simulada (ha)</span>
+                  <span className="text-primary font-mono">{areaPalmaHa.toLocaleString("pt-BR")} ha</span>
+                </div>
+                <Slider
+                  value={[areaPalmaHa]}
+                  min={50}
+                  max={2000}
+                  step={50}
+                  onValueChange={(val) => setAreaPalmaHa(val[0])}
+                  className="mt-2"
+                />
+                <p className="text-[10px] text-amber-700 dark:text-amber-300">
+                  Palma forrageira é cultivo agrícola (não usa área de mata nativa). Produtividade adotada: {especieAtual.produtividadeRef_t_ha_ano} t de matéria seca/ha/ano (equiv. a ~167 t/ha/ano de cladódios frescos a 91% de umidade — exige secagem/desidratação prévia antes da gaseificação).
+                </p>
               </div>
-              <Slider
-                value={[fracaoManejo * 100]}
-                min={5}
-                max={30}
-                step={5}
-                onValueChange={(val) => setFracaoManejo(val[0] / 100)}
-                className="mt-2"
-              />
-              <p className="pits-reveal text-[10px] text-muted-foreground">
-                Padrão Caatinga: 20% (corte seletivo rotativo em talhões)
-              </p>
-            </div>
+            ) : (
+              <div className="space-y-1.5">
+                <div className="flex justify-between items-center text-xs font-semibold">
+                  <span>Fração sob Manejo Sustentável (fᵢ)</span>
+                  <span className="text-primary font-mono">{(fracaoManejo * 100).toFixed(0)}% da área</span>
+                </div>
+                <Slider
+                  value={[fracaoManejo * 100]}
+                  min={5}
+                  max={30}
+                  step={5}
+                  onValueChange={(val) => setFracaoManejo(val[0] / 100)}
+                  className="mt-2"
+                />
+                <p className="text-[10px] text-muted-foreground">
+                  Atenção: a colheita sustentável (padrão 20%) pressupõe Plano de Manejo Florestal Sustentável (PMFS) em talhões rotativos de 15–20 anos licenciado pela SEMACE/SFB com emissão de DOF/SINAFLOR.
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Dados Territoriais Aplicados */}
           <div className="p-3 bg-secondary/5 rounded-lg border border-secondary/25 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div>
-              <span className="text-muted-foreground">Vegetação Nativa Elegível (MapBiomas Col. 11): </span>
-              <strong className="text-foreground">{m.area_nativa_ha.toLocaleString("pt-BR")} ha</strong>
-              <span className="text-muted-foreground"> ({m.cobertura_nativa_pct}% do território de {m.municipio})</span>
+              {isCultivoAgricola ? (
+                <>
+                  <span className="text-muted-foreground">Área Agrícola Simulada (Palma): </span>
+                  <strong className="text-foreground">{areaPalmaHa.toLocaleString("pt-BR")} ha</strong>
+                  <span className="text-muted-foreground"> (sem uso de Caatinga nativa)</span>
+                </>
+              ) : (
+                <>
+                  <span className="text-muted-foreground">Vegetação Nativa Elegível (MapBiomas Col. 11): </span>
+                  <strong className="text-foreground">{m.area_nativa_ha.toLocaleString("pt-BR")} ha</strong>
+                  <span className="text-muted-foreground">
+                    {" "}
+                    (Yᵢ={produtividadeBase} t/ha/ano • {m.municipio})
+                  </span>
+                </>
+              )}
             </div>
             <div>
               <span className="text-muted-foreground">Teto Estequiométrico Mássico: </span>
-              <strong className="font-mono text-secondary">{especieAtual.limiteEstequiometrico_kg_kg} kg H₂/kg biomassa</strong>
+              <strong className="font-mono text-secondary">
+                {especieAtual.limiteEstequiometrico_kg_kg} kg H₂/kg biomassa
+              </strong>
             </div>
           </div>
 
-          {/* Tabela de Resultados em Faixas */}
+          {/* Resultados em Faixas */}
           <div className="space-y-2">
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               Resultados da Simulação por Regime Tecnológico
@@ -257,8 +325,7 @@ export default function H2SimuladorCard() {
               ].map((card, i) => (
                 <div
                   key={i}
-                  tabIndex={0}
-                  className={`group p-3.5 rounded-lg border flex flex-col justify-between space-y-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  className={`p-3.5 rounded-lg border flex flex-col justify-between space-y-3 ${
                     card.destaque
                       ? "border-primary/50 bg-primary/5 shadow-sm"
                       : "border-border/60 bg-muted/20"
@@ -273,7 +340,7 @@ export default function H2SimuladorCard() {
                         </span>
                       )}
                     </div>
-                    <p className="pits-reveal text-[10px] text-muted-foreground mt-0.5">{card.sub}</p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">{card.sub}</p>
                   </div>
 
                   <div className="space-y-2 text-xs">
@@ -288,7 +355,12 @@ export default function H2SimuladorCard() {
                       <div>
                         <p className="text-[10px] text-muted-foreground">Produção H₂</p>
                         <p className="font-bold text-foreground">
-                          {card.data ? (card.data.massa_h2_kg_ano / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) : "—"} t/ano
+                          {card.data
+                            ? (card.data.massa_h2_kg_ano / 1000).toLocaleString("pt-BR", {
+                                maximumFractionDigits: 1,
+                              })
+                            : "—"}{" "}
+                          t/ano
                         </p>
                       </div>
                       <div>
@@ -299,13 +371,18 @@ export default function H2SimuladorCard() {
                       </div>
                     </div>
 
-                    <div className="pits-reveal pt-1 border-t border-border/30">
+                    <div className="pt-1 border-t border-border/30">
                       <p className="text-[10px] text-muted-foreground flex items-center gap-1">
                         <Droplets size={12} className="text-hydro shrink-0" />
                         Demanda Mín. Água Reação
                       </p>
                       <p className="text-xs font-medium text-foreground">
-                        {card.data ? card.data.demanda_agua_m3_ano.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) : "—"} m³/ano
+                        {card.data
+                          ? card.data.demanda_agua_m3_ano.toLocaleString("pt-BR", {
+                              maximumFractionDigits: 1,
+                            })
+                          : "—"}{" "}
+                        m³/ano
                       </p>
                     </div>
                   </div>
@@ -314,78 +391,129 @@ export default function H2SimuladorCard() {
             </div>
           </div>
 
-          {/* Proveniência e Fontes */}
           <Detalhes titulo="Ver fontes e referências">
-          <div className="pt-2 border-t border-border/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
-            <div className="flex items-center gap-2">
-              <span className="text-muted-foreground">Fonte do Rendimento:</span>
-              <a
-                href={tecnologiaAtual.doi_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline flex items-center gap-1 font-medium"
-              >
-                {tecnologiaAtual.referencia}
-                <ExternalLink size={12} />
-              </a>
+            <div className="pt-2 border-t border-border/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
+              <div className="flex items-center gap-2">
+                <span className="text-muted-foreground">Fonte do Rendimento:</span>
+                <a
+                  href={tecnologiaAtual.doi_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline flex items-center gap-1 font-medium"
+                >
+                  {tecnologiaAtual.referencia}
+                  <ExternalLink size={12} />
+                </a>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-muted-foreground">Fonte Botânica:</span>
+                <a
+                  href={especieAtual.doi_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline flex items-center gap-1 font-medium"
+                >
+                  {especieAtual.referencia}
+                  <ExternalLink size={12} />
+                </a>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-muted-foreground">Fonte Botânica:</span>
-              <a
-                href={especieAtual.doi_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline flex items-center gap-1 font-medium"
-              >
-                {especieAtual.referencia}
-                <ExternalLink size={12} />
-              </a>
-            </div>
-          </div>
           </Detalhes>
         </TabsContent>
 
         {/* -------------------- CONTEÚDO ROTA B -------------------- */}
         <TabsContent value="ROTA_B" className="space-y-4 mt-4">
-          {/* Informação sobre Disponibilidade Real de Dados */}
           <div className="p-3.5 bg-amber-500/10 border border-amber-500/20 rounded-lg text-xs space-y-2">
             <div className="flex items-center gap-2 font-semibold text-amber-700 dark:text-amber-400">
               <Info size={16} />
-              <span>Status dos Dados Oficiais de Biogás em {m.municipio}</span>
+              <span>Biodigestores Instalados vs. Potencial Teórico do Rebanho em {m.municipio}</span>
             </div>
-            <Detalhes titulo="Ver explicação">
             <p className="text-muted-foreground leading-relaxed">
-              Conforme a <strong>Regra 2c da Plataforma PITS</strong>, não havendo dados abertos auditados de biodigestores instalados ou volume de biogás no Censo Agropecuário para este município, o indicador municipal oficial é registrado como <em>"Dados indisponíveis"</em>.
-            </p>
-            </Detalhes>
-            <p className="text-foreground font-medium">
-              Abaixo disponibilizamos uma simulação paramétrica interativa caso haja projeto de biodigestão anaeróbia planejado:
+              Conforme a <strong>Regra 2c</strong>, não há cadastro público oficial de biodigestores instalados em {m.municipio} (<strong>Dados indisponíveis</strong>). Porém, utilizando o efetivo real de rebanhos do <strong>IBGE PPM ({m.pecuaria_ppm.ano})</strong> e os parâmetros de emissão do <strong>IPCC (2019)</strong>, é possível estimar o potencial teórico de metano biogênico recuperável.
             </p>
           </div>
 
-          {/* Controle do Volume de Biogás Paramétrico */}
-          <div className="p-3.5 bg-muted/30 rounded-lg border border-border/50 space-y-3">
-            <div className="flex justify-between items-center text-xs font-semibold">
-              <span>Volume de Metano Biogênico para Simulação (Nm³ CH₄/ano)</span>
-              <span className="text-primary font-mono text-sm">
-                {volumeCH4Simulado.toLocaleString("pt-BR")} Nm³/ano
-              </span>
+          {/* Seletor: Rebanho Real IBGE PPM vs Simulação Manual */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5 text-xs">
+              <button
+                type="button"
+                onClick={() => setModoBiogas("ppm")}
+                className={`px-3 py-1 rounded-md font-medium ${
+                  modoBiogas === "ppm" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
+                }`}
+              >
+                Rebanho Real IBGE PPM ({m.pecuaria_ppm.ano})
+              </button>
+              <button
+                type="button"
+                onClick={() => setModoBiogas("manual")}
+                className={`px-3 py-1 rounded-md font-medium ${
+                  modoBiogas === "manual" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
+                }`}
+              >
+                Volume Manual de CH₄
+              </button>
             </div>
-            <Slider
-              value={[volumeCH4Simulado]}
-              min={20000}
-              max={500000}
-              step={10000}
-              onValueChange={(val) => setVolumeCH4Simulado(val[0])}
-            />
-            <div className="flex justify-between text-[10px] text-muted-foreground">
-              <span>20.000 Nm³ (Pequeno porte rural)</span>
-              <span>100.000 Nm³ (Médio porte cooperativo)</span>
-              <span>500.000 Nm³ (Porte agroindustrial)</span>
-            </div>
+            <span className="text-xs font-mono font-bold text-primary">
+              Metano disponível simulado: {volumeCH4Ativo.toLocaleString("pt-BR")} Nm³ CH₄/ano
+            </span>
           </div>
 
-          {/* Limite Estequiométrico e TRL da Rota B */}
+          {modoBiogas === "ppm" ? (
+            <div className="p-3.5 bg-muted/30 rounded-lg border border-border/50 space-y-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                {[
+                  { nome: "Bovinos", val: m.pecuaria_ppm.bovino },
+                  { nome: "Ovinos", val: m.pecuaria_ppm.ovino },
+                  { nome: "Caprinos", val: m.pecuaria_ppm.caprino },
+                  { nome: "Suínos", val: m.pecuaria_ppm.suino },
+                ].map((r) => (
+                  <div key={r.nome} className="pits-block p-2 text-center">
+                    <p className="text-[10px] text-muted-foreground">{r.nome} (IBGE PPM)</p>
+                    <p className="font-bold font-mono text-sm">{r.val.toLocaleString("pt-BR")}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="flex justify-between items-center text-xs font-semibold">
+                <span>Fator de Coleta / Confinamento de Dejetos</span>
+                <span className="text-primary font-mono">{(fatorColetaRebanho * 100).toFixed(0)}% do rebanho</span>
+              </div>
+              <Slider
+                value={[fatorColetaRebanho * 100]}
+                min={5}
+                max={50}
+                step={5}
+                onValueChange={(val) => setFatorColetaRebanho(val[0] / 100)}
+              />
+              <p className="text-[10px] text-muted-foreground">
+                No semiárido, a pecuária é majoritariamente extensiva/semi-intensiva (recolhimento em currais noturnos). Eficiência de biodigestão adotada: 65% (fator de coleta configurável de 5% a 50%).
+              </p>
+            </div>
+          ) : (
+            <div className="p-3.5 bg-muted/30 rounded-lg border border-border/50 space-y-3">
+              <div className="flex justify-between items-center text-xs font-semibold">
+                <span>Volume de Metano Biogênico para Simulação (Nm³ CH₄/ano)</span>
+                <span className="text-primary font-mono text-sm">
+                  {volumeCH4Manual.toLocaleString("pt-BR")} Nm³/ano
+                </span>
+              </div>
+              <Slider
+                value={[volumeCH4Manual]}
+                min={20000}
+                max={500000}
+                step={10000}
+                onValueChange={(val) => setVolumeCH4Manual(val[0])}
+              />
+              <div className="flex justify-between text-[10px] text-muted-foreground">
+                <span>20.000 Nm³ (Pequeno porte rural)</span>
+                <span>100.000 Nm³ (Médio porte cooperativo)</span>
+                <span>500.000 Nm³ (Porte agroindustrial)</span>
+              </div>
+            </div>
+          )}
+
+          {/* Limite Estequiométrico e TRL */}
           <div className="p-3 bg-hydro/5 rounded-lg border border-hydro/20 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div>
               <span className="text-muted-foreground">Reação Global: </span>
@@ -393,14 +521,16 @@ export default function H2SimuladorCard() {
             </div>
             <div>
               <span className="text-muted-foreground">Limite Estequiométrico Teórico: </span>
-              <strong className="font-mono text-hydro">{limiteEstequiometricoRotaB().toFixed(1)} mol H₂/mol CH₄</strong>
+              <strong className="font-mono text-hydro">
+                {limiteEstequiometricoRotaB().toFixed(1)} mol H₂/mol CH₄
+              </strong>
             </div>
             <span className="text-[10px] px-2 py-0.5 rounded bg-hydro/20 text-hydro font-medium">
               TRL 8–9 (Comercial / IEA Hydrogen)
             </span>
           </div>
 
-          {/* Tabela de Resultados em Faixas Rota B */}
+          {/* Resultados Rota B */}
           <div className="space-y-2">
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               Resultados da Simulação da Rota B (Reforma + Purificação PSA)
@@ -428,8 +558,7 @@ export default function H2SimuladorCard() {
               ].map((card, i) => (
                 <div
                   key={i}
-                  tabIndex={0}
-                  className={`group p-3.5 rounded-lg border flex flex-col justify-between space-y-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  className={`p-3.5 rounded-lg border flex flex-col justify-between space-y-3 ${
                     card.destaque
                       ? "border-hydro/50 bg-hydro/5 shadow-sm"
                       : "border-border/60 bg-muted/20"
@@ -444,7 +573,7 @@ export default function H2SimuladorCard() {
                         </span>
                       )}
                     </div>
-                    <p className="pits-reveal text-[10px] text-muted-foreground mt-0.5">{card.sub}</p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">{card.sub}</p>
                   </div>
 
                   <div className="space-y-2 text-xs">
@@ -459,7 +588,12 @@ export default function H2SimuladorCard() {
                       <div>
                         <p className="text-[10px] text-muted-foreground">Massa H₂ Líquida</p>
                         <p className="font-bold text-foreground">
-                          {card.data ? (card.data.massa_h2_kg_ano / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) : "—"} t/ano
+                          {card.data
+                            ? (card.data.massa_h2_kg_ano / 1000).toLocaleString("pt-BR", {
+                                maximumFractionDigits: 2,
+                              })
+                            : "—"}{" "}
+                          t/ano
                         </p>
                       </div>
                       <div>
@@ -470,13 +604,18 @@ export default function H2SimuladorCard() {
                       </div>
                     </div>
 
-                    <div className="pits-reveal pt-1 border-t border-border/30">
+                    <div className="pt-1 border-t border-border/30">
                       <p className="text-[10px] text-muted-foreground flex items-center gap-1">
                         <Droplets size={12} className="text-hydro shrink-0" />
                         Demanda Mín. Água Reação
                       </p>
                       <p className="text-xs font-medium text-foreground">
-                        {card.data ? card.data.demanda_agua_m3_ano.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) : "—"} m³/ano
+                        {card.data
+                          ? card.data.demanda_agua_m3_ano.toLocaleString("pt-BR", {
+                              maximumFractionDigits: 1,
+                            })
+                          : "—"}{" "}
+                        m³/ano
                       </p>
                     </div>
                   </div>
@@ -485,34 +624,33 @@ export default function H2SimuladorCard() {
             </div>
           </div>
 
-          {/* Proveniência Rota B */}
           <Detalhes titulo="Ver fontes e referências">
-          <div className="pt-2 border-t border-border/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
-            <div className="flex items-center gap-2">
-              <span className="text-muted-foreground">Literatura Técnica (BSR):</span>
-              <a
-                href="https://doi.org/10.1016/j.ijhydene.2013.04.140"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline flex items-center gap-1 font-medium"
-              >
-                Alves et al. (2013); Vita et al. (2018) — Int J Hydrogen Energy
-                <ExternalLink size={12} />
-              </a>
+            <div className="pt-2 border-t border-border/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
+              <div className="flex items-center gap-2">
+                <span className="text-muted-foreground">Literatura BSR & IPCC:</span>
+                <a
+                  href="https://doi.org/10.1016/j.ijhydene.2013.04.140"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline flex items-center gap-1 font-medium"
+                >
+                  Alves et al. (2013); IPCC (2019 Vol. 4 Ch. 10)
+                  <ExternalLink size={12} />
+                </a>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-muted-foreground">Separação PSA:</span>
+                <a
+                  href="https://doi.org/10.1007/s10450-022-00366-z"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline flex items-center gap-1 font-medium"
+                >
+                  Luberti et al. (2022) — Adsorption
+                  <ExternalLink size={12} />
+                </a>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-muted-foreground">Separação PSA:</span>
-              <a
-                href="https://doi.org/10.1007/s10450-022-00366-z"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline flex items-center gap-1 font-medium"
-              >
-                Luberti et al. (2022) — Adsorption
-                <ExternalLink size={12} />
-              </a>
-            </div>
-          </div>
           </Detalhes>
         </TabsContent>
       </Tabs>

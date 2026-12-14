@@ -8,6 +8,7 @@
  */
 
 import rawData from "../../data/processed/municipios_processed.json";
+import type { RawProcessedMunicipio } from "./municipiosData";
 
 export interface MapBiomasCobertura {
   classe: string;
@@ -26,10 +27,13 @@ export interface MapBiomasMunicipio {
   vegetacao_nativa_pct: number;
   desmatamento_2022_2023_ha: number;
   cobertura: MapBiomasCobertura[];
-  serie_vegetacao_nativa: { ano: number; pct: number }[];
+  serie_vegetacao_nativa: { ano: number; pct: number; ha?: number }[];
+  serie_vegetacao_nativa_completa: { ano: number; pct: number; ha: number }[];
 }
 
-export const mapbiomasDados: MapBiomasMunicipio[] = Object.values(rawData).map((m: any) => {
+export const mapbiomasDados: MapBiomasMunicipio[] = (
+  Object.values(rawData) as unknown as RawProcessedMunicipio[]
+).map((m) => {
   const code = m.codigoIBGE;
   const nome = m.nome;
   const areaKm2 = m.demografia_censo2022?.area_territorial_km2 ?? 1000;
@@ -77,13 +81,23 @@ export const mapbiomasDados: MapBiomasMunicipio[] = Object.values(rawData).map((
     },
   ];
 
-  // Série histórica real MapBiomas Col. 11 de 2018 a 2025
+  // Série histórica real MapBiomas Col. 11 (2018-2025 e série completa 1985-2025)
   const hist = m.cobertura_mapbiomas_col11?.serie_historica_1985_2025 ?? {};
   const anosSerie = [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
   const serie_vegetacao_nativa = anosSerie.map((ano) => ({
     ano,
     pct: hist[String(ano)]?.nativa_pct ?? nativaPct,
+    ha: hist[String(ano)]?.nativa_ha ?? nativaHa,
   }));
+
+  const serie_vegetacao_nativa_completa = Array.from({ length: 41 }, (_, idx) => {
+    const ano = 1985 + idx;
+    return {
+      ano,
+      pct: hist[String(ano)]?.nativa_pct ?? nativaPct,
+      ha: hist[String(ano)]?.nativa_ha ?? nativaHa,
+    };
+  });
 
   const desmatHa = m.alertas_desmatamento_mapbiomas?.area_total_desmatada_ha ?? 0;
 
@@ -97,6 +111,7 @@ export const mapbiomasDados: MapBiomasMunicipio[] = Object.values(rawData).map((
     desmatamento_2022_2023_ha: Math.round(desmatHa),
     cobertura,
     serie_vegetacao_nativa,
+    serie_vegetacao_nativa_completa,
   };
 });
 

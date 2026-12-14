@@ -6,6 +6,7 @@ import { MapPin, Loader2, AlertTriangle } from "lucide-react";
 import { usePits } from "@/context/PitsContext";
 import { useAlertasData } from "@/hooks/useAlertas";
 import { useIbgeData } from "@/hooks/useIBGE";
+import { getMalhaLocalIBGE } from "@/lib/ibgeApi";
 import FonteInfo from "./FonteInfo";
 
 // Cache em memória para GeoJSON das malhas do IBGE
@@ -22,14 +23,16 @@ export default function MapaCaatinga() {
   const codigoIBGE = selectedMunicipio.codigoIBGE;
 
   const { data: ibge } = useIbgeData(selectedMunicipio.municipio, selectedMunicipio.estado);
-  const lat = ibge?.latitude ?? -5.5;
-  const lng = ibge?.longitude ?? -39.0;
+  const malhaLocal = getMalhaLocalIBGE(codigoIBGE);
+  const lat = ibge?.latitude ?? malhaLocal?.latitude ?? -5.5;
+  const lng = ibge?.longitude ?? malhaLocal?.longitude ?? -39.0;
 
   const {
-    data: alertasRaw,
+    data: alertasResult,
     isFetching: alertasLoading,
     isError: alertasError,
   } = useAlertasData(codigoIBGE);
+  const alertasRaw = alertasResult?.alertas;
 
   const [geoJsonLoading, setGeoJsonLoading] = useState(false);
   const [geoJsonError, setGeoJsonError] = useState<string | null>(null);
@@ -70,17 +73,25 @@ export default function MapaCaatinga() {
     };
   }, []);
 
-  // Busca o GeoJSON real da malha municipal do IBGE
+  // Busca o GeoJSON oficial da malha municipal do IBGE (offline-first com base auditada embarcada)
   const loadMunicipalBoundary = useCallback(async (code: string) => {
     if (!code) return null;
     if (malhasGeoJsonCache.has(code)) {
       return malhasGeoJsonCache.get(code) ?? null;
     }
+
+    const localEntry = getMalhaLocalIBGE(code);
+    if (localEntry?.geojson) {
+      malhasGeoJsonCache.set(code, localEntry.geojson);
+      setGeoJsonError(null);
+      return localEntry.geojson;
+    }
+
     setGeoJsonLoading(true);
     setGeoJsonError(null);
     try {
       const res = await fetch(
-        `https://servicodados.ibge.gov.br/api/v3/malhas/municipios/${code}?formato=application/vnd.geo+json`
+        `https://servicodados.ibge.gov.br/api/v3/malhas/municipios/${code}?formato=application/vnd.geo+json&qualidade=intermediaria`
       );
       if (!res.ok) {
         throw new Error(`Erro ${res.status} ao carregar malha territorial do IBGE`);
@@ -241,7 +252,10 @@ export default function MapaCaatinga() {
   const getAlertsButtonLabel = () => {
     if (alertasLoading) return "Alertas Desmatamento ⏳";
     if (alertasError) return "Alertas Desmatamento (Dados indisponíveis)";
-    if (alertasRaw && alertasRaw.length > 0) return `Alertas Desmatamento (${alertasRaw.length})`;
+    if (alertasResult) {
+      const origem = alertasResult.origem === "api_ao_vivo" ? "ao vivo" : `auditado ${alertasResult.dataConsulta}`;
+      return `Alertas Desmatamento (${alertasResult.alertas.length} • ${origem})`;
+    }
     if (selectedMunicipio.alertas_desmatamento > 0) return `Alertas Desmatamento (${selectedMunicipio.alertas_desmatamento})`;
     return "Alertas Desmatamento (Sem alertas)";
   };

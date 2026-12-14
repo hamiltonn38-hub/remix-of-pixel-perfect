@@ -16,6 +16,8 @@ const Modulo4 = lazy(() => import("@/pages/Modulo4"));
 const IPSEPage = lazy(() => import("@/pages/IPSEPage"));
 const Simulador = lazy(() => import("@/pages/Simulador"));
 const Relatorios = lazy(() => import("@/pages/Relatorios"));
+const Comparador = lazy(() => import("@/pages/Comparador"));
+const Glossario = lazy(() => import("@/pages/Glossario"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -38,7 +40,9 @@ const App = () => (
                   <Route path="/modulo-4" element={<Modulo4 />} />
                   <Route path="/ipse" element={<IPSEPage />} />
                   <Route path="/simulador" element={<Simulador />} />
+                  <Route path="/comparar" element={<Comparador />} />
                   <Route path="/relatorios" element={<Relatorios />} />
+                  <Route path="/guia" element={<Glossario />} />
                 </Route>
                 <Route path="*" element={<NotFound />} />
               </Routes>

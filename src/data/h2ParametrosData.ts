@@ -44,6 +44,8 @@ export interface EspecieH2Info {
   id: string;
   nomeCientifico: string;
   nomePopular: string;
+  tipoBiomassa: "nativa_caatinga" | "cultivo_agricola";
+  produtividadeRef_t_ha_ano: number;
   carbono_pct: number;
   hidrogenio_pct: number;
   oxigenio_pct: number;
@@ -202,6 +204,8 @@ export const ESPECIES_H2: EspecieH2Info[] = [
     id: "sabia",
     nomeCientifico: "Mimosa caesalpiniifolia",
     nomePopular: "Sabiá",
+    tipoBiomassa: "nativa_caatinga",
+    produtividadeRef_t_ha_ano: 2.1,
     carbono_pct: 47.0,
     hidrogenio_pct: 5.8,
     oxigenio_pct: 43.0,
@@ -215,6 +219,8 @@ export const ESPECIES_H2: EspecieH2Info[] = [
     id: "jurema_preta",
     nomeCientifico: "Mimosa tenuiflora",
     nomePopular: "Jurema-preta",
+    tipoBiomassa: "nativa_caatinga",
+    produtividadeRef_t_ha_ano: 2.1,
     carbono_pct: 47.0,
     hidrogenio_pct: 5.5,
     oxigenio_pct: 41.5,
@@ -228,6 +234,8 @@ export const ESPECIES_H2: EspecieH2Info[] = [
     id: "angico",
     nomeCientifico: "Anadenanthera colubrina",
     nomePopular: "Angico",
+    tipoBiomassa: "nativa_caatinga",
+    produtividadeRef_t_ha_ano: 2.1,
     carbono_pct: 47.6,
     hidrogenio_pct: 5.6,
     oxigenio_pct: 42.0,
@@ -241,6 +249,8 @@ export const ESPECIES_H2: EspecieH2Info[] = [
     id: "catingueira",
     nomeCientifico: "Cenostigma pyramidale",
     nomePopular: "Catingueira",
+    tipoBiomassa: "nativa_caatinga",
+    produtividadeRef_t_ha_ano: 2.1,
     carbono_pct: 47.2,
     hidrogenio_pct: 5.8,
     oxigenio_pct: 43.2,
@@ -254,6 +264,8 @@ export const ESPECIES_H2: EspecieH2Info[] = [
     id: "juazeiro",
     nomeCientifico: "Sarcomphalus joazeiro",
     nomePopular: "Juazeiro",
+    tipoBiomassa: "nativa_caatinga",
+    produtividadeRef_t_ha_ano: 2.1,
     carbono_pct: 47.3,
     hidrogenio_pct: 5.7,
     oxigenio_pct: 43.5,
@@ -267,6 +279,8 @@ export const ESPECIES_H2: EspecieH2Info[] = [
     id: "palma_forrageira",
     nomeCientifico: "Opuntia ficus-indica",
     nomePopular: "Palma forrageira (cladódios secos)",
+    tipoBiomassa: "cultivo_agricola",
+    produtividadeRef_t_ha_ano: 15.0,
     carbono_pct: 38.2,
     hidrogenio_pct: 5.1,
     oxigenio_pct: 48.5,

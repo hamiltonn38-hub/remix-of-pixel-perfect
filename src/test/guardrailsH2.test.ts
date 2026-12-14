@@ -165,13 +165,27 @@ describe("Guardiões de Integridade Científica e Segurança — guardrailsH2.te
 
       for (const m of municipiosReais) {
         const ipseOficial = calcIPSE(m.PEL, m.IVS_star);
-        // O IPSE presente no objeto municipal DEVE ser idêntico ao IPSE da fórmula oficial
         expect(m.IPSE).toBe(ipseOficial);
-        // h2_potencial existe sem interferir no PEL ou no IVS
         expect(m.h2_potencial).toBeDefined();
         expect(m.PEL).toBeGreaterThan(0);
         expect(m.IVS).toBeGreaterThan(0);
       }
+    });
+  });
+
+  describe("Guarda (f): Higiene de Dados, Ausência de PII e Erradicação de Constantes Inventadas", () => {
+    it("alertas_auditados.json não deve conter campo usuario ou e-mail pessoal", () => {
+      const arq = path.resolve(process.cwd(), "data/processed/alertas_auditados.json");
+      const conteudo = fs.readFileSync(arq, "utf-8");
+      expect(conteudo).not.toContain("@alu.ufc.br");
+      expect(conteudo).not.toContain('"usuario"');
+    });
+
+    it("Modulo3.tsx não deve conter percentuais inventados 40/25/20/15 para PSA", () => {
+      const arq = path.resolve(process.cwd(), "src/pages/Modulo3.tsx");
+      const conteudo = fs.readFileSync(arq, "utf-8");
+      expect(conteudo).not.toContain("psaTipologiaNormativa");
+      expect(conteudo).not.toContain("(ref. legal)");
     });
   });
 });

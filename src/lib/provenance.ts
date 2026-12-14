@@ -12,7 +12,7 @@ export interface RegistroManifest {
   municipio: string;
   codigoIBGE: string;
   variavel: string;
-  valor: any;
+  valor: string | number | boolean | null;
   unidade: string;
   ano: number;
   instituicao: string;

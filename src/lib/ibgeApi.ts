@@ -1,3 +1,7 @@
+import type { GeoJsonObject } from "geojson";
+import malhasIbgeRaw from "../../data/processed/malhas_ibge.json";
+import municipiosProcessedRaw from "../../data/processed/municipios_processed.json";
+
 export interface IBGEMunicipio {
   id: number;
   nome: string;
@@ -22,6 +26,50 @@ export interface IBGEPopulacao {
     }>;
   }>;
 }
+
+interface IBGEMalhaMetadado {
+  area?: { dimensao?: string | number };
+  centroide?: { latitude?: number; longitude?: number };
+}
+
+interface MalhaLocalEntry {
+  codigoIBGE: string;
+  municipio: string;
+  mesorregiao: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  area_km2: number | null;
+  geojson: GeoJsonObject;
+}
+
+interface MalhasIbgeFile {
+  data_consulta?: string;
+  municipios: Record<string, MalhaLocalEntry>;
+}
+
+interface ProcessedMunBasic {
+  codigoIBGE: string;
+  nome: string;
+  demografia_censo2022?: {
+    populacao_hab?: number;
+    area_territorial_km2?: number;
+  };
+}
+
+export interface IBGEMunicipioResultado {
+  ibgeId: number;
+  nome: string;
+  mesorregiao: string;
+  populacao: number | null;
+  area_km2: number | null;
+  latitude: number | null;
+  longitude: number | null;
+  origem: "api_ao_vivo" | "base_auditada";
+  dataConsulta: string;
+}
+
+const malhasFile = malhasIbgeRaw as MalhasIbgeFile;
+const processedMap = municipiosProcessedRaw as Record<string, ProcessedMunBasic>;
 
 const IBGE_BASE = "https://servicodados.ibge.gov.br/api";
 
@@ -87,43 +135,87 @@ export async function getMunicipioPopulacao(municipioId: number): Promise<number
   }
 }
 
-export async function getMunicipioMetadados(municipioId: number): Promise<{ area: number | null, lat: number | null, lng: number | null }> {
+export async function getMunicipioMetadados(municipioId: number): Promise<{ area: number | null; lat: number | null; lng: number | null }> {
   try {
-    const data = await fetchWithCache<any[]>(
+    const data = await fetchWithCache<IBGEMalhaMetadado[]>(
       `${IBGE_BASE}/v3/malhas/municipios/${municipioId}/metadados`
     );
     if (!data || data.length === 0) return { area: null, lat: null, lng: null };
-    
+
     const meta = data[0];
-    const area = meta.area?.dimensao ? parseFloat(meta.area.dimensao) : null;
+    const area = meta.area?.dimensao ? parseFloat(String(meta.area.dimensao)) : null;
     const lat = meta.centroide?.latitude ?? null;
     const lng = meta.centroide?.longitude ?? null;
-    
+
     return { area, lat, lng };
   } catch {
     return { area: null, lat: null, lng: null };
   }
 }
 
-export async function getMunicipioIBGE(nome: string, uf: string) {
-  const municipios = await searchMunicipios(uf);
-  const found = municipios.find(
-    (m) => m.nome.toLowerCase() === nome.toLowerCase()
+export function getMalhaLocalIBGE(codigoIBGE: string): MalhaLocalEntry | null {
+  return malhasFile.municipios?.[codigoIBGE] ?? null;
+}
+
+function getLocalMunicipioFallback(nome: string): IBGEMunicipioResultado | null {
+  const norm = nome.trim().toLowerCase();
+  const proc = Object.values(processedMap).find(
+    (item) => item.nome.toLowerCase() === norm
   );
-  if (!found) return null;
+  const malha = proc ? getMalhaLocalIBGE(proc.codigoIBGE) : null;
+  if (!proc && !malha) return null;
 
-  const [populacao, metadados] = await Promise.all([
-    getMunicipioPopulacao(found.id),
-    getMunicipioMetadados(found.id),
-  ]);
-
+  const codeStr = proc?.codigoIBGE ?? malha!.codigoIBGE;
   return {
-    ibgeId: found.id,
-    nome: found.nome,
-    mesorregiao: found.microrregiao.mesorregiao.nome,
-    populacao,
-    area_km2: metadados.area,
-    latitude: metadados.lat,
-    longitude: metadados.lng,
+    ibgeId: Number(codeStr),
+    nome: proc?.nome ?? malha!.municipio,
+    mesorregiao: malha?.mesorregiao ?? "Ceará",
+    populacao: proc?.demografia_censo2022?.populacao_hab ?? null,
+    area_km2: malha?.area_km2 ?? proc?.demografia_censo2022?.area_territorial_km2 ?? null,
+    latitude: malha?.latitude ?? null,
+    longitude: malha?.longitude ?? null,
+    origem: "base_auditada",
+    dataConsulta: malhasFile.data_consulta ?? "13/12/2026",
   };
+}
+
+export async function getMunicipioIBGE(nome: string, uf: string): Promise<IBGEMunicipioResultado | null> {
+  const local = getLocalMunicipioFallback(nome);
+
+  // Offline-first para os 10 municípios auditados em dev/offline ou quando o navegador está offline
+  const preferLocal =
+    typeof navigator !== "undefined" &&
+    (!navigator.onLine || (import.meta.env.DEV && import.meta.env.VITE_ENABLE_LIVE_IBGE !== "true"));
+
+  if (local && preferLocal) {
+    return local;
+  }
+
+  try {
+    const municipios = await searchMunicipios(uf);
+    const found = municipios.find(
+      (m) => m.nome.toLowerCase() === nome.toLowerCase()
+    );
+    if (!found) return local;
+
+    const [populacao, metadados] = await Promise.all([
+      getMunicipioPopulacao(found.id),
+      getMunicipioMetadados(found.id),
+    ]);
+
+    return {
+      ibgeId: found.id,
+      nome: found.nome,
+      mesorregiao: found.microrregiao.mesorregiao.nome,
+      populacao: populacao ?? local?.populacao ?? null,
+      area_km2: metadados.area ?? local?.area_km2 ?? null,
+      latitude: metadados.lat ?? local?.latitude ?? null,
+      longitude: metadados.lng ?? local?.longitude ?? null,
+      origem: "api_ao_vivo",
+      dataConsulta: new Date().toLocaleDateString("pt-BR"),
+    };
+  } catch {
+    if (local) return local;
+    return null;
+  }
 }

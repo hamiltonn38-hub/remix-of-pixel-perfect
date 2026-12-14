@@ -1,15 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchAlertasMunicipio } from "@/lib/mapbiomasAlertaApi";
+import { fetchAlertasMunicipio, type AlertasFetchResult } from "@/lib/mapbiomasAlertaApi";
 
 export function useAlertasData(codigoIBGE: string | undefined) {
-  return useQuery({
+  return useQuery<AlertasFetchResult>({
     queryKey: ["mapbiomasAlertas", codigoIBGE],
     queryFn: async () => {
-      if (!codigoIBGE) return [];
+      if (!codigoIBGE) {
+        return {
+          alertas: [],
+          origem: "base_auditada",
+          dataConsulta: "11/10/2026",
+          territoryId: null,
+        };
+      }
       return fetchAlertasMunicipio(codigoIBGE);
     },
-    enabled: !!codigoIBGE, // only run if we have an IBGE code
-    staleTime: 1000 * 60 * 30, // 30 mins
+    enabled: !!codigoIBGE,
+    staleTime: 1000 * 60 * 30,
     retry: 1,
     refetchOnWindowFocus: false,
   });

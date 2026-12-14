@@ -10,11 +10,11 @@ export default function AlertasDesmatamento() {
   const { selectedMunicipio } = usePits();
   const mb = getMapBiomasMunicipio(selectedMunicipio.municipio);
   const codigoIBGE = mb?.codigoIBGE || selectedMunicipio.codigoIBGE;
-  const { data: alertsList, isFetching: loading, isError, error: apiError } = useAlertasData(codigoIBGE);
+  const { data: alertsResult, isFetching: loading, isError, error: apiError } = useAlertasData(codigoIBGE);
 
   const error = apiError ? apiError.message : null;
-  const alerts = alertsList || [];
-  const hasLoadedAlerts = !loading && !isError && alertsList !== undefined;
+  const alerts = alertsResult?.alertas || [];
+  const hasLoadedAlerts = !loading && !isError && alertsResult !== undefined;
 
   if (!codigoIBGE) {
     return (
@@ -41,11 +41,26 @@ export default function AlertasDesmatamento() {
     <div className="space-y-4">
       {/* Header */}
       <div className="pits-card">
-        <div className="flex items-center gap-2 mb-4">
-          <Satellite size={18} className="text-destructive" />
-          <h2 className="pits-section-title">
-            Alertas de Desmatamento — MapBiomas Alerta (SAD-Caatinga)
-          </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div className="flex items-center gap-2">
+            <Satellite size={18} className="text-destructive" />
+            <h2 className="pits-section-title">
+              Alertas de Desmatamento — MapBiomas Alerta (SAD-Caatinga)
+            </h2>
+          </div>
+          {alertsResult && (
+            <span
+              className={`text-[10px] px-2 py-0.5 rounded-full font-semibold border ${
+                alertsResult.origem === "api_ao_vivo"
+                  ? "bg-success/15 text-success border-success/30"
+                  : "bg-muted text-muted-foreground border-border"
+              }`}
+            >
+              {alertsResult.origem === "api_ao_vivo"
+                ? `API ao vivo (${alertsResult.dataConsulta})`
+                : `Base auditada MapBiomas (consulta ${alertsResult.dataConsulta})`}
+            </span>
+          )}
         </div>
 
         {/* Loading */}

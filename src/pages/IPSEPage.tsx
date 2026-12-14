@@ -1,104 +1,64 @@
+import { useMemo } from "react";
 import { usePits } from "@/context/PitsContext";
-import { useState, useMemo } from "react";
 import { Slider } from "@/components/ui/slider";
+import { Button } from "@/components/ui/button";
 import {
-  calcPEL,
-  calcIVS,
-  calcIVSStar,
-  calcIPSE,
-  normalizeMinMax,
-  normalizeWeights,
   FAIXA_LITERATURA,
   IVS_PARAMETRIC_FLOOR,
+  REGIMES_PEL,
   classifyIPSENorm,
-  LiteraturaParams,
+  gjToMwh,
 } from "@/lib/calcPits";
 import { PitsRadarChart } from "@/components/charts/PitsCharts";
-import { Info, Sliders, ShieldAlert, Award } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import MatrizQuadrantes from "@/components/MatrizQuadrantes";
+import IndicadorExplicado from "@/components/IndicadorExplicado";
+import { Sliders, ShieldAlert, Award, RotateCcw, CloudRain } from "lucide-react";
 import FonteInfo from "@/components/FonteInfo";
-import Detalhes from "@/components/Detalhes";
 
 export default function IPSEPage() {
-  const { selectedMunicipio: m, allMunicipios } = usePits();
+  const {
+    selectedMunicipio: m,
+    allMunicipios,
+    setSelectedMunicipio,
+    regimePEL,
+    setRegimePEL,
+    litParams,
+    setLitParams,
+    ivsWeights,
+    adjustIvsWeight,
+    droughtPenalty,
+    setDroughtPenalty,
+    lenteAnalitica,
+    setLenteAnalitica,
+    resetModelConfig,
+  } = usePits();
 
-  // Parâmetros configuráveis da faixa da literatura para PEL (Eq. 1)
-  const [litParams, setLitParams] = useState<LiteraturaParams>({
-    Y_i: FAIXA_LITERATURA.Y_i.default,   // 10.0 t/ha/ano
-    PCI: FAIXA_LITERATURA.PCI.default,   // 16.5 MJ/kg
-    eta: FAIXA_LITERATURA.eta.default,   // 0.25
-  });
-
-  // Penalidade de seca opcional δ_seca (Eq. 5)
-  const [droughtPenalty, setDroughtPenalty] = useState(0.0);
-
-  // Pesos do IVS (Eq. 4) — Censo Demográfico 2022
-  const [ivsWeights, setIvsWeights] = useState<number[]>([0.30, 0.25, 0.25, 0.20]);
+  const regimeConfig = REGIMES_PEL[regimePEL];
 
   const ivsLabels = [
-    { label: "Carência de Água canalizada", desc: "Proporção de domicílios sem ligação à rede geral" },
-    { label: "Esgotamento Inadequado", desc: "Domicílios sem rede de esgoto ou fossa séptica" },
-    { label: "Lixo Não Coletado", desc: "Domicílios sem coleta direta sistemática" },
-    { label: "Carência de Energia Elétrica", desc: "Domicílios sem fornecimento de energia" },
+    { label: "Sem Rede Geral de Água", desc: "Domicílios sem ligação à rede geral (Censo 2022 T6803)", val: m.carencias.agua },
+    { label: "Esgotamento Inadequado", desc: "Domicílios sem rede coletora ou fossa adequada (T6806)", val: m.carencias.esgoto },
+    { label: "Lixo Não Coletado", desc: "Domicílios sem coleta direta sistemática (T6892)", val: m.carencias.lixo },
+    { label: "Déficit de Rendimento Mediano", desc: "Déficit do rendimento mediano vs. SM 2022 R$ 1.212 (T10299)", val: m.carencias.renda },
   ];
 
-  const adjustIvsWeight = (index: number, newVal: number) => {
-    const old = ivsWeights[index];
-    const diff = newVal - old;
-    const others = ivsWeights.filter((_, i) => i !== index);
-    const othersSum = others.reduce((a, b) => a + b, 0);
-    const newWeights = ivsWeights.map((w, i) => {
-      if (i === index) return newVal;
-      if (othersSum === 0) return (1 - newVal) / 3;
-      return Math.max(0, w - (diff * w) / othersSum);
-    });
-    setIvsWeights(normalizeWeights(newWeights));
-  };
-
-  // Cálculo individual para o município selecionado
-  const pelSelecionado = calcPEL(m.area_nativa_ha, litParams);
-  const ivsSelecionado = calcIVS(m.carencias, ivsWeights);
-  const ivsStarSelecionado = calcIVSStar(ivsSelecionado, { droughtPenalty });
-  const ipseBrutoSelecionado = calcIPSE(pelSelecionado, ivsStarSelecionado);
-
-  // Cálculo e normalização dinâmica para todos os municípios
   const ranking = useMemo(() => {
-    const rawList = allMunicipios.map((mu) => {
-      const pel = calcPEL(mu.area_nativa_ha, litParams);
-      const ivs = calcIVS(mu.carencias, ivsWeights);
-      const ivsStar = calcIVSStar(ivs, { droughtPenalty });
-      const ipse = calcIPSE(pel, ivsStar);
-
-      return {
-        ...mu,
-        pelCalculado: pel,
-        ivsCalculado: ivs,
-        ivsStarCalculado: ivsStar,
-        ipseBruto: ipse,
-      };
+    return [...allMunicipios].sort((a, b) => {
+      if (lenteAnalitica === "inclusao") {
+        return b.IPSE_inclusao - a.IPSE_inclusao;
+      }
+      return b.IPSE - a.IPSE;
     });
+  }, [allMunicipios, lenteAnalitica]);
 
-    const ipses = rawList.map((mu) => mu.ipseBruto);
-    const normalizados = normalizeMinMax(ipses);
-
-    return rawList
-      .map((mu, i) => ({
-        ...mu,
-        ipseNorm: normalizados[i],
-      }))
-      .sort((a, b) => {
-        if (a.ipseNorm === null) return 1;
-        if (b.ipseNorm === null) return -1;
-        return (b.ipseNorm ?? 0) - (a.ipseNorm ?? 0);
-      });
-  }, [allMunicipios, litParams, droughtPenalty, ivsWeights]);
-
-  const ipseNormSelecionado = ranking.find((r) => r.codigoIBGE === m.codigoIBGE)?.ipseNorm ?? 0;
+  const posAtual = ranking.findIndex((r) => r.codigoIBGE === m.codigoIBGE) + 1;
+  const ipseNormAtivo = lenteAnalitica === "inclusao" ? m.IPSE_inclusao_norm : m.IPSE_norm;
+  const ipseBrutoAtivo = lenteAnalitica === "inclusao" ? m.IPSE_inclusao : m.IPSE;
 
   const radarData = [
-    { metric: "Potencial Biomassa", val: m.IB, fullMark: 1 },
-    { metric: "Carência Social (IVS)", val: ivsSelecionado ?? 0.25, fullMark: 1 },
-    { metric: "Infraestrutura (IIE)", val: m.IIE, fullMark: 1 },
+    { metric: "Cobertura (IB)", val: m.IB, fullMark: 1 },
+    { metric: "Vulnerabilidade (IVS)", val: m.IVS, fullMark: 1 },
+    { metric: "Agroecologia (IIE)", val: m.IIE, fullMark: 1 },
     { metric: "Governança (IGL)", val: m.IGL, fullMark: 1 },
   ];
 
@@ -111,95 +71,180 @@ export default function IPSEPage() {
 
   return (
     <div className="space-y-6">
-      {/* Title */}
-      <div>
-        <h1 className="text-2xl font-bold">IPSE — Índice de Potencial Socioenergético</h1>
-        <p className="text-sm text-muted-foreground">
-          Modelo oficial do artigo: cálculo matemático transparente, rastreável e auditado
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">IPSE — Índice de Potencial Socioenergético</h1>
+          <p className="text-sm text-muted-foreground">
+            Configuração global do modelo: alterações aqui atualizam automaticamente Dashboard, Simulador e Relatórios
+          </p>
+        </div>
+        <Button type="button" variant="outline" size="sm" onClick={resetModelConfig}>
+          <RotateCcw size={14} className="mr-1.5" /> Restaurar padrão oficial
+        </Button>
       </div>
 
-      {/* Card da Equação Oficial */}
-      <div className="pits-card border-primary/30">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="space-y-2 text-center md:text-left">
-            <span className="text-xs uppercase font-bold tracking-wider text-primary">
-              Especificação Matemática Oficial (Seção 3.1)
-            </span>
-            <div className="p-3 bg-muted/40 rounded-xl font-mono text-base md:text-lg font-bold text-foreground border border-border/60">
-              IPSE = PEL / IVS*
+      {/* Card da Equação e Seletor de Lente + Regime */}
+      <div className="pits-card border-primary/30 space-y-4">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-4">
+          <div className="space-y-2.5 text-center lg:text-left">
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2">
+              <span className="text-xs uppercase font-bold tracking-wider text-primary">
+                Especificação Matemática Oficial
+              </span>
+              <IndicadorExplicado
+                sigla="IPSE"
+                titulo="Lentes e Regimes do Modelo IPSE"
+                compact
+                oQueMede="Integra oferta bioenergética sustentável (PEL) e vulnerabilidade social (IVS*) sob duas perspectivas complementares."
+                oQueIndicaAqui={`Em ${m.municipio}, o PEL é ${gjToMwh(m.PEL).toLocaleString("pt-BR", { maximumFractionDigits: 0 })} MWh/ano (${formatEnergy(m.PEL)}) e o IVS é ${m.IVS.toFixed(4)}.`}
+                comoAfetaPlanejamento={[
+                  "Prontidão (PEL ÷ IVS*): favorece municípios com alta biomassa e menor vulnerabilidade (ex.: Sobral).",
+                  "Inclusão Social (PEL × IVS*): destaca municípios com muita biomassa e carência social elevada (ex.: Canindé, Tauá).",
+                ]}
+                formula="PEL = A_i · f_i · Y_i · PCI · η | IVS = Σ w_k·C_k | IVS* = max(IVS·(1+δ_seca), 0,05)"
+                fonte="PITS / Artigo Modelo + Auditoria v2"
+              />
             </div>
+
+            <div className="p-3 bg-muted/40 rounded-xl font-mono text-sm md:text-base font-bold text-foreground border border-border/60">
+              {lenteAnalitica === "inclusao"
+                ? "Lente Inclusão: IPSE_inclusao = PEL × IVS*"
+                : "Lente Prontidão (Artigo): IPSE = PEL ÷ IVS*"}
+            </div>
+
+            <div className="flex flex-wrap justify-center lg:justify-start gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setLenteAnalitica("prontidao")}
+                className={`px-3 py-1 rounded-lg text-xs font-medium border ${
+                  lenteAnalitica === "prontidao"
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "bg-muted/40 text-muted-foreground border-border"
+                }`}
+              >
+                Prontidão Bioenergética (PEL ÷ IVS*)
+              </button>
+              <button
+                type="button"
+                onClick={() => setLenteAnalitica("inclusao")}
+                className={`px-3 py-1 rounded-lg text-xs font-medium border ${
+                  lenteAnalitica === "inclusao"
+                    ? "bg-secondary text-secondary-foreground border-secondary"
+                    : "bg-muted/40 text-muted-foreground border-border"
+                }`}
+              >
+                Prioridade de Inclusão Social (PEL × IVS*)
+              </button>
+            </div>
+
             <p className="text-xs text-muted-foreground max-w-xl">
-              O IPSE quantifica a disponibilidade energética sustentável de biomassa (PEL) em razão direta da vulnerabilidade socioeconômica municipal (IVS*). Quanto maior a biomassa elegível e menor a vulnerabilidade, maior o índice.
+              {lenteAnalitica === "prontidao"
+                ? "Mede o excedente bioenergético por unidade de vulnerabilidade social. Quanto maior a biomassa e menor o IVS*, maior o índice."
+                : "Combina diretamente oferta de biomassa (PEL) e vulnerabilidade social (IVS*) para identificar territórios prioritários para investimentos socioenergéticos."}
             </p>
           </div>
 
-          <div className="flex flex-col items-center justify-center p-4 bg-primary/5 rounded-2xl border border-primary/20 min-w-[200px]">
-            <p className="text-xs text-muted-foreground font-medium">IPSE Normalizado (0–1)</p>
+          <div className="flex flex-col items-center justify-center p-4 bg-primary/5 rounded-2xl border border-primary/20 min-w-[220px]">
+            <p className="text-xs text-muted-foreground font-medium">
+              {lenteAnalitica === "inclusao" ? "IPSE Inclusão (0–1 relativo)" : "IPSE Prontidão (0–1 relativo)"}
+            </p>
             <p className="text-4xl font-extrabold text-primary my-1">
-              {ipseNormSelecionado.toFixed(3)}
+              {ipseNormAtivo.toFixed(3)}
             </p>
             <p className="text-xs text-muted-foreground font-mono">
-              Bruto: {formatEnergy(ipseBrutoSelecionado)}
+              Bruto: {formatEnergy(ipseBrutoAtivo)}
+            </p>
+            <p className="text-[11px] text-muted-foreground mt-1">
+              Posição: <strong>{posAtual}º de {ranking.length}</strong>
             </p>
             <div className="mt-2 text-[11px] px-2 py-0.5 rounded bg-primary/10 text-primary font-medium">
-              {classifyIPSENorm(ipseNormSelecionado).label}
+              {classifyIPSENorm(ipseNormAtivo).label}
             </div>
           </div>
         </div>
 
         {/* Fórmulas componentes */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 pt-4 border-t border-border/50 text-xs">
-          <div tabIndex={0} className="group pits-block p-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <strong>Eq. 1 — PEL:</strong> A_i · Y_i · PCI · η
-            <p className="pits-reveal text-[11px] text-muted-foreground mt-0.5">
-              Área elegível (MapBiomas) × Produtividade × Poder Calorífico × Eficiência.
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-4 border-t border-border/50 text-xs">
+          <div className="pits-block p-2.5">
+            <strong>Eq. 2 — PEL:</strong> A_i · f_i · Y_i · PCI · η
+            <p className="text-[11px] text-muted-foreground mt-0.5">
+              Resultado: {gjToMwh(m.PEL).toLocaleString("pt-BR", { maximumFractionDigits: 0 })} MWh/ano ({formatEnergy(m.PEL)})
             </p>
           </div>
-          <div tabIndex={0} className="group pits-block p-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <strong>Eq. 4 — IVS:</strong> 1 − Σ w_k·X_k = Σ w_k·C_k
-            <p className="pits-reveal text-[11px] text-muted-foreground mt-0.5">
-              Carências em água, esgoto, lixo e energia (Censo 2022). IVS alto = mais vulnerável.
+          <div className="pits-block p-2.5">
+            <strong>Eq. 4 — IVS:</strong> Σ w_k·C_k = {m.IVS.toFixed(4)}
+            <p className="text-[11px] text-muted-foreground mt-0.5">
+              4 dimensões reais do Censo 2022 (água, esgoto, lixo, renda). Alto = mais vulnerável.
             </p>
           </div>
-          <div tabIndex={0} className="group pits-block p-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <strong>Eq. 5 — IVS*:</strong> max(IVS · (1 + δ_seca), {IVS_PARAMETRIC_FLOOR})
-            <p className="pits-reveal text-[11px] text-muted-foreground mt-0.5">
-              Penalidade climática opcional com piso paramétrico ε_floor = {IVS_PARAMETRIC_FLOOR}.
+          <div className="pits-block p-2.5">
+            <strong>Eq. 5 — IVS*:</strong> max(IVS · (1 + δ_seca), {IVS_PARAMETRIC_FLOOR}) = {m.IVS_star.toFixed(4)}
+            <p className="text-[11px] text-muted-foreground mt-0.5">
+              Penalidade climática (δ_seca = {(droughtPenalty * 100).toFixed(0)}%) com piso ε_floor = {IVS_PARAMETRIC_FLOOR}.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Sliders de Configuração dos Parâmetros */}
+      {/* Sliders de Configuração Global */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Painel 1: Parâmetros PEL (Faixa da Literatura) */}
+        {/* Painel 1: Parâmetros PEL */}
         <div className="pits-card space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="pits-section-title flex items-center gap-1.5">
               <Sliders size={16} className="text-secondary" />
-              Parâmetros do PEL (Faixa da Literatura)
+              Regime e Parâmetros do PEL (Eq. 2)
             </h2>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button className="text-muted-foreground hover:text-foreground">
-                    <Info size={14} />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent className="max-w-xs text-xs">
-                  Valores configuráveis baseados nas faixas da literatura citadas no artigo científico. Rotulados como parâmetros de entrada, nunca como resultado.
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <div className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5 text-[11px]">
+              <button
+                type="button"
+                onClick={() => setRegimePEL("caatinga_pmfs")}
+                className={`px-2 py-0.5 rounded font-medium ${
+                  regimePEL === "caatinga_pmfs" ? "bg-secondary text-secondary-foreground" : "text-muted-foreground"
+                }`}
+              >
+                Caatinga PMFS
+              </button>
+              <button
+                type="button"
+                onClick={() => setRegimePEL("floresta_energetica")}
+                className={`px-2 py-0.5 rounded font-medium ${
+                  regimePEL === "floresta_energetica" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+                }`}
+              >
+                Teto Artigo
+              </button>
+            </div>
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Área elegível de {m.municipio}: <strong className="text-foreground">{m.area_nativa_ha.toLocaleString("pt-BR")} ha</strong> (MapBiomas 2025)
+            Área elegível de <strong>{m.municipio}</strong>: <strong className="text-foreground">{m.area_nativa_ha.toLocaleString("pt-BR")} ha</strong> (MapBiomas 2025).
+            <br />
+            <span className="text-[11px]">{regimeConfig.descricao} ({regimeConfig.fonte})</span>
           </p>
 
+          {/* Fração útil f_i */}
+          <div>
+            <div className="flex justify-between text-xs mb-1">
+              <span>{FAIXA_LITERATURA.f_i.label}</span>
+              <span className="font-mono font-bold text-secondary">
+                {(litParams.f_i * 100).toFixed(0)}% ({(m.area_nativa_ha * litParams.f_i).toLocaleString("pt-BR", { maximumFractionDigits: 0 })} ha/ciclo)
+              </span>
+            </div>
+            <Slider
+              value={[litParams.f_i]}
+              min={regimeConfig.f_i_min}
+              max={regimeConfig.f_i_max}
+              step={0.05}
+              onValueChange={([v]) => setLitParams((p) => ({ ...p, f_i: v }))}
+            />
+            <p className="text-[10px] text-muted-foreground mt-0.5">
+              Padrão Caatinga PMFS: 20% em talhões rotativos (ciclo 15–20 anos). Modo Artigo: 100%.
+            </p>
+          </div>
+
           {/* Produtividade Y_i */}
-          <div tabIndex={0} className="group rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <div>
             <div className="flex justify-between text-xs mb-1">
               <span>{FAIXA_LITERATURA.Y_i.label}</span>
               <span className="font-mono font-bold text-secondary">
@@ -208,18 +253,18 @@ export default function IPSEPage() {
             </div>
             <Slider
               value={[litParams.Y_i]}
-              min={FAIXA_LITERATURA.Y_i.min}
-              max={FAIXA_LITERATURA.Y_i.max}
-              step={0.5}
+              min={regimeConfig.Y_i_min}
+              max={regimeConfig.Y_i_max}
+              step={0.1}
               onValueChange={([v]) => setLitParams((p) => ({ ...p, Y_i: v }))}
             />
-            <p className="pits-reveal text-[10px] text-muted-foreground mt-0.5">
-              Faixa da literatura: {FAIXA_LITERATURA.Y_i.min} a {FAIXA_LITERATURA.Y_i.max} t·ha⁻¹·ano⁻¹
+            <p className="text-[10px] text-muted-foreground mt-0.5">
+              Faixa do regime selecionado: {regimeConfig.Y_i_min} a {regimeConfig.Y_i_max} t·ha⁻¹·ano⁻¹ (base seca).
             </p>
           </div>
 
           {/* PCI */}
-          <div tabIndex={0} className="group rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <div>
             <div className="flex justify-between text-xs mb-1">
               <span>{FAIXA_LITERATURA.PCI.label}</span>
               <span className="font-mono font-bold text-secondary">
@@ -233,13 +278,10 @@ export default function IPSEPage() {
               step={0.5}
               onValueChange={([v]) => setLitParams((p) => ({ ...p, PCI: v }))}
             />
-            <p className="pits-reveal text-[10px] text-muted-foreground mt-0.5">
-              Faixa da literatura: {FAIXA_LITERATURA.PCI.min} a {FAIXA_LITERATURA.PCI.max} MJ·kg⁻¹
-            </p>
           </div>
 
           {/* Eficiência eta */}
-          <div tabIndex={0} className="group rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <div>
             <div className="flex justify-between text-xs mb-1">
               <span>{FAIXA_LITERATURA.eta.label}</span>
               <span className="font-mono font-bold text-secondary">
@@ -253,17 +295,14 @@ export default function IPSEPage() {
               step={0.01}
               onValueChange={([v]) => setLitParams((p) => ({ ...p, eta: v }))}
             />
-            <p className="pits-reveal text-[10px] text-muted-foreground mt-0.5">
-              Faixa da literatura: 20% a 30% (conversão termoquímica)
-            </p>
           </div>
 
           {/* Penalidade de Seca δ_seca */}
-          <div tabIndex={0} className="group pt-2 border-t border-border/50 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <div className="flex justify-between text-xs mb-1">
+          <div className="pt-2 border-t border-border/50 space-y-1.5">
+            <div className="flex justify-between items-center text-xs">
               <span>Penalidade por Seca (δ_seca — Eq. 5)</span>
               <span className="font-mono font-bold text-destructive">
-                {(droughtPenalty * 100).toFixed(0)}%
+                +{(droughtPenalty * 100).toFixed(0)}%
               </span>
             </div>
             <Slider
@@ -273,13 +312,26 @@ export default function IPSEPage() {
               step={0.05}
               onValueChange={([v]) => setDroughtPenalty(v)}
             />
-            <p className="pits-reveal text-[10px] text-muted-foreground mt-0.5">
-              Agravamento da vulnerabilidade social por estresse hídrico
-            </p>
+            <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+              <span>
+                {m.clima_2024_valida && m.deficit_pluviometrico_2024 !== null
+                  ? `Déficit observado INMET 2024 vs Normal: ${(m.deficit_pluviometrico_2024 * 100).toFixed(1)}%`
+                  : `Série INMET 2024 incompleta (${m.clima_2024_completude_pct}%) — ajuste manual disponível`}
+              </span>
+              {m.clima_2024_valida && m.deficit_pluviometrico_2024 !== null && (
+                <button
+                  type="button"
+                  onClick={() => setDroughtPenalty(Math.min(0.5, Number(m.deficit_pluviometrico_2024!.toFixed(2))))}
+                  className="inline-flex items-center gap-1 text-primary hover:underline font-semibold"
+                >
+                  <CloudRain size={11} /> Usar déficit INMET
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
-        {/* Painel 2: Pesos do IVS (Eq. 4) */}
+        {/* Painel 2: Pesos do IVS */}
         <div className="pits-card space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="pits-section-title flex items-center gap-1.5">
@@ -291,19 +343,21 @@ export default function IPSEPage() {
             </span>
           </div>
 
-          {/* Aviso Metodológico Conforme Item 5 / I-2 */}
-          <Detalhes titulo="Nota metodológica (pesos padrão)">
           <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg text-xs text-amber-800 dark:text-amber-300">
-            <strong>Nota Metodológica (Item I-2):</strong> Os pesos padrão (30/25/25/20) constituem um <em>padrão ajustável, sem calibração empírica prévia</em>. Sugere-se a aplicação do método <strong>AHP (Analytic Hierarchy Process)</strong> em rodadas futuras com painel de especialistas regionais para calibração formal.
+            <strong>Transparência Metodológica:</strong> O padrão oficial adotado é equiponderado (<strong>25% / 25% / 25% / 25%</strong>) sobre 4 variáveis reais do Censo 2022. Os sliders permitem testar sensibilidade ou aplicar futura calibração por <strong>AHP</strong>.
           </div>
-          </Detalhes>
 
           {ivsWeights.map((w, i) => (
-            <div key={i} tabIndex={0} className="group rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <div key={i}>
               <div className="flex justify-between text-xs mb-1">
                 <div>
-                  <span className="font-medium text-foreground">{ivsLabels[i].label}</span>
-                  <p className="pits-reveal text-[10px] text-muted-foreground">{ivsLabels[i].desc}</p>
+                  <span className="font-medium text-foreground">
+                    {ivsLabels[i].label}{" "}
+                    <span className="text-muted-foreground font-mono">
+                      ({(ivsLabels[i].val * 100).toFixed(1)}% em {m.municipio})
+                    </span>
+                  </span>
+                  <p className="text-[10px] text-muted-foreground">{ivsLabels[i].desc}</p>
                 </div>
                 <span className="font-mono font-bold text-foreground">
                   {(w * 100).toFixed(0)}%
@@ -321,126 +375,118 @@ export default function IPSEPage() {
 
           <div className="pt-2 text-xs flex justify-between text-muted-foreground border-t border-border/50">
             <span>IVS Resultante ({m.municipio}):</span>
-            <span className="font-mono font-bold text-foreground">{ivsSelecionado?.toFixed(4)}</span>
+            <span className="font-mono font-bold text-foreground">{m.IVS.toFixed(4)}</span>
           </div>
         </div>
       </div>
 
-      {/* Radar de Indicadores Territoriais de Apoio */}
-      <div className="pits-card">
-        <h2 className="pits-section-title mb-2">
-          Perfil Multidimensional do Território — {m.municipio}
-        </h2>
-        <p className="text-xs text-muted-foreground mb-4">
-          Comparação entre o potencial energético e os indicadores setoriais de apoio (IB, IIE, IGL).
-        </p>
-        <PitsRadarChart
-          data={radarData}
-          dataKey="val"
-          angleKey="metric"
-          height={260}
-        />
+      {/* Matriz de Quadrantes + Radar */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="lg:col-span-2">
+          <MatrizQuadrantes />
+        </div>
+        <div className="pits-card flex flex-col justify-between">
+          <div>
+            <h2 className="pits-section-title mb-2">
+              Perfil Multidimensional — {m.municipio}
+            </h2>
+            <p className="text-xs text-muted-foreground mb-4">
+              Nota: em <strong>IVS</strong>, valores mais altos indicam maior vulnerabilidade; em IB, IIE e IGL, valores mais altos indicam maior cobertura ou capacidade.
+            </p>
+            <PitsRadarChart data={radarData} dataKey="val" angleKey="metric" height={260} />
+          </div>
+          <FonteInfo
+            instituicao="PITS / Indicadores Auditados"
+            ano={2026}
+            dataConsulta="11/10/2026"
+            tabela="IB, IVS, IIE e IGL"
+          />
+        </div>
       </div>
 
-      {/* Ranking Oficial de Municípios */}
+      {/* Ranking Completo (sempre visível para transparência) */}
       <div className="pits-card space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 className="pits-section-title flex items-center gap-2">
               <Award size={18} className="text-primary" />
-              Ranking Municipal Socioenergético
+              Ranking Municipal — {lenteAnalitica === "inclusao" ? "Prioridade de Inclusão Social (PEL × IVS*)" : "Prontidão Bioenergética (PEL ÷ IVS*)"}
             </h2>
             <p className="text-xs text-muted-foreground">
-              Ordenado pelo IPSE Normalizado (0–1 Min-Max) • Fontes: MapBiomas Col. 11 e IBGE Censo 2022
+              Ordenação dinâmica conforme regime, parâmetros e lente selecionados. Clique em um município para ativá-lo.
             </p>
           </div>
+          <span className="text-xs font-bold text-primary">
+            {m.municipio}: {posAtual}º de {ranking.length}
+          </span>
         </div>
 
-        <p className="text-sm font-bold text-foreground">
-          {m.municipio}: {ranking.findIndex((r) => r.codigoIBGE === m.codigoIBGE) + 1}º de {ranking.length} municípios · IPSE Norm {ipseNormSelecionado.toFixed(3)}
-        </p>
-
-        <Detalhes titulo="Ver ranking completo">
         <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-border text-xs text-muted-foreground">
-              <th className="text-left py-2.5 px-3">#</th>
-              <th className="text-left py-2.5 px-3">Município</th>
-              <th className="text-right py-2.5 px-3">Área Veg. Nativa (ha)</th>
-              <th className="text-right py-2.5 px-3">PEL (GJ/ano)</th>
-              <th className="text-right py-2.5 px-3">IVS (Censo 2022)</th>
-              <th className="text-right py-2.5 px-3">IVS*</th>
-              <th className="text-right py-2.5 px-3 font-semibold text-foreground">IPSE Bruto</th>
-              <th className="text-right py-2.5 px-3 font-bold text-primary">IPSE Norm (0–1)</th>
-              <th className="text-center py-2.5 px-3">Classificação</th>
-            </tr>
-          </thead>
-          <tbody>
-            {ranking.map((mu, i) => {
-              const isSelected = mu.municipio === m.municipio;
-              const hasCalc = mu.ipseNorm !== null;
-              return (
-                <tr
-                  key={mu.codigoIBGE}
-                  className={`border-b border-border/40 transition-colors ${
-                    isSelected ? "bg-primary/10 font-medium" : "hover:bg-muted/40"
-                  }`}
-                >
-                  <td className="py-2.5 px-3 text-xs">{i + 1}</td>
-                  <td className="py-2.5 px-3 font-medium">
-                    {mu.municipio}
-                    {isSelected && (
-                      <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-primary text-primary-foreground font-normal">
-                        Ativo
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-2.5 px-3 text-right font-mono text-xs">
-                    {mu.area_nativa_ha ? mu.area_nativa_ha.toLocaleString("pt-BR") : "—"}
-                  </td>
-                  <td className="py-2.5 px-3 text-right font-mono text-xs">
-                    {mu.pelCalculado ? (mu.pelCalculado / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 0 }) + "k" : "—"}
-                  </td>
-                  <td className="py-2.5 px-3 text-right font-mono text-xs">
-                    {mu.ivsCalculado !== null ? mu.ivsCalculado.toFixed(4) : "Dados indisponíveis"}
-                  </td>
-                  <td className="py-2.5 px-3 text-right font-mono text-xs">
-                    {mu.ivsStarCalculado !== null ? mu.ivsStarCalculado.toFixed(4) : "—"}
-                  </td>
-                  <td className="py-2.5 px-3 text-right font-mono text-xs font-semibold">
-                    {mu.ipseBruto ? formatEnergy(mu.ipseBruto) : "Não calculável"}
-                  </td>
-                  <td className="py-2.5 px-3 text-right font-mono text-sm font-bold text-primary">
-                    {hasCalc ? mu.ipseNorm!.toFixed(3) : "N/C"}
-                  </td>
-                  <td className="py-2.5 px-3 text-center">
-                    <span
-                      className={`text-[10px] px-2 py-0.5 rounded font-medium ${
-                        !hasCalc
-                          ? "bg-muted text-muted-foreground"
-                          : mu.ipseNorm! >= 0.6
-                          ? "bg-success/20 text-success"
-                          : mu.ipseNorm! >= 0.3
-                          ? "bg-accent/20 text-accent-readable"
-                          : "bg-destructive/20 text-destructive"
-                      }`}
-                    >
-                      {classifyIPSENorm(mu.ipseNorm).label}
-                    </span>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-border text-xs text-muted-foreground">
+                <th className="text-left py-2.5 px-3">#</th>
+                <th className="text-left py-2.5 px-3">Município</th>
+                <th className="text-right py-2.5 px-3">Veg. Nativa (ha)</th>
+                <th className="text-right py-2.5 px-3">PEL (MWh/ano)</th>
+                <th className="text-right py-2.5 px-3">IVS</th>
+                <th className="text-right py-2.5 px-3">IVS*</th>
+                <th className="text-right py-2.5 px-3 font-semibold text-foreground">IPSE Bruto</th>
+                <th className="text-right py-2.5 px-3 font-bold text-primary">Norm (0–1)</th>
+                <th className="text-left py-2.5 px-3">Quadrante</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ranking.map((mu, i) => {
+                const isSelected = mu.codigoIBGE === m.codigoIBGE;
+                const normVal = lenteAnalitica === "inclusao" ? mu.IPSE_inclusao_norm : mu.IPSE_norm;
+                const brutoVal = lenteAnalitica === "inclusao" ? mu.IPSE_inclusao : mu.IPSE;
+                return (
+                  <tr
+                    key={mu.codigoIBGE}
+                    onClick={() => setSelectedMunicipio(mu)}
+                    className={`border-b border-border/40 cursor-pointer transition-colors ${
+                      isSelected ? "bg-primary/10 font-medium" : "hover:bg-muted/40"
+                    }`}
+                  >
+                    <td className="py-2.5 px-3 text-xs">{i + 1}</td>
+                    <td className="py-2.5 px-3 font-medium">
+                      {mu.municipio}
+                      {isSelected && (
+                        <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-primary text-primary-foreground font-normal">
+                          Ativo
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-mono text-xs">
+                      {mu.area_nativa_ha.toLocaleString("pt-BR")}
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-mono text-xs">
+                      {gjToMwh(mu.PEL).toLocaleString("pt-BR", { maximumFractionDigits: 0 })}
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-mono text-xs">{mu.IVS.toFixed(4)}</td>
+                    <td className="py-2.5 px-3 text-right font-mono text-xs">{mu.IVS_star.toFixed(4)}</td>
+                    <td className="py-2.5 px-3 text-right font-mono text-xs font-semibold">
+                      {formatEnergy(brutoVal)}
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-mono text-sm font-bold text-primary">
+                      {normVal.toFixed(3)}
+                    </td>
+                    <td className="py-2.5 px-3 text-xs text-muted-foreground">
+                      {mu.quadrante.titulo}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
-        </Detalhes>
+
         <FonteInfo
           instituicao="PITS / IBGE Censo 2022 e MapBiomas Col. 11"
           ano={2026}
           dataConsulta="11/10/2026"
-          tabela="Min-Max intermunicipal (Eq. 7) sobre IPSE = PEL / IVS*"
+          tabela="Min-Max intermunicipal sobre IPSE Prontidão e Inclusão"
           url="https://brasil.mapbiomas.org/downloads/estatisticas/"
         />
       </div>

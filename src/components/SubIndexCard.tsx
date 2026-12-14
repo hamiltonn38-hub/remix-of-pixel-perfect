@@ -1,6 +1,6 @@
-import { LucideIcon, Info } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { LucideIcon } from "lucide-react";
 import FonteInfo from "./FonteInfo";
+import IndicadorExplicado, { type IndicadorExplicadoProps } from "./IndicadorExplicado";
 
 interface SubIndexCardProps {
   label: string;
@@ -9,7 +9,8 @@ interface SubIndexCardProps {
   icon: LucideIcon;
   /** Se true, valor baixo é positivo (verde) e valor alto é crítico (vermelho) — ex: IVS */
   inverted?: boolean;
-  tooltip?: string;
+  resumo?: string;
+  explicacao?: Omit<IndicadorExplicadoProps, "compact">;
   fonte?: string;
   variavelManifest?: string;
   codigoIBGE?: string;
@@ -24,7 +25,8 @@ export default function SubIndexCard({
   value,
   icon: Icon,
   inverted = false,
-  tooltip,
+  resumo,
+  explicacao,
   fonte,
   variavelManifest,
   codigoIBGE,
@@ -37,49 +39,32 @@ export default function SubIndexCard({
 
   const getBarColor = (v: number) => {
     if (inverted) {
-      // Para o IVS: menor carência = melhor (verde); maior carência = pior (vermelho)
-      if (v <= 0.25) return "bg-success";
+      if (v < 0.25) return "bg-success";
       if (v <= 0.45) return "bg-accent";
       return "bg-destructive";
     }
-    // Padrão: maior é melhor
     if (v < 0.3) return "bg-destructive";
     if (v < 0.6) return "bg-accent";
     return "bg-success";
   };
 
   return (
-    <div tabIndex={0} className="group pits-card flex flex-col justify-between gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <div className="p-2 rounded-lg bg-primary/10 border border-primary/20">
-            <Icon size={18} className="text-primary" />
-          </div>
-          <div>
-            <div className="flex items-center gap-1">
-              <p className="text-xs font-bold text-foreground/80">{acronym}</p>
-              {tooltip && (
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button type="button" className="text-muted-foreground hover:text-foreground inline-flex" aria-label={`Informações sobre ${acronym}`}>
-                        <Info size={12} />
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent className="max-w-xs text-xs p-2">
-                      <p>{tooltip}</p>
-                      {fonte && <p className="text-[10px] text-muted-foreground mt-1">Fonte: {fonte}</p>}
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              )}
+    <div className="pits-card flex flex-col justify-between gap-3">
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="p-2 rounded-lg bg-primary/10 border border-primary/20 shrink-0">
+              <Icon size={18} className="text-primary" />
             </div>
-            <p className="text-sm font-semibold leading-tight">{label}</p>
-            {tooltip && (
-              <p className="pits-reveal text-[10px] text-muted-foreground mt-1 leading-snug">{tooltip}</p>
-            )}
+            <p className="text-xs font-bold text-foreground/80 truncate">{acronym}</p>
           </div>
+          {explicacao && <IndicadorExplicado {...explicacao} compact />}
         </div>
+        <p className="text-sm font-semibold leading-tight break-words">{label}</p>
+
+        {resumo && (
+          <p className="text-[11px] text-muted-foreground leading-snug">{resumo}</p>
+        )}
       </div>
 
       <div>
@@ -105,7 +90,6 @@ export default function SubIndexCard({
           )}
         </div>
 
-        {/* Proveniência do MANIFEST (Regra 2) */}
         {variavelManifest ? (
           <FonteInfo variavel={variavelManifest} codigoIBGE={codigoIBGE} />
         ) : fonte ? (

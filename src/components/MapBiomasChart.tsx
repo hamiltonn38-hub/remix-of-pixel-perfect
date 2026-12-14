@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { usePits } from "@/context/PitsContext";
 import { getMapBiomasMunicipio } from "@/data/mapbiomas";
 import { Satellite, TrendingDown, TreePine } from "lucide-react";
@@ -10,6 +11,7 @@ import Detalhes from "./Detalhes";
 
 export default function MapBiomasChart() {
   const { selectedMunicipio } = usePits();
+  const [periodoSerie, setPeriodoSerie] = useState<"recente" | "completa">("recente");
   const mb = getMapBiomasMunicipio(selectedMunicipio.codigoIBGE || selectedMunicipio.municipio);
 
   if (!mb) {
@@ -149,23 +151,41 @@ export default function MapBiomasChart() {
       </div>
 
       {/* Série temporal real de vegetação nativa */}
-      <div tabIndex={0} className="group pits-card focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <div className="flex items-center justify-between mb-3">
+      <div className="pits-card">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <div>
             <h3 className="text-sm font-semibold flex items-center gap-1.5">
               <TrendingDown size={14} className="text-secondary" />
-              Evolução Histórica da Vegetação Nativa (2018–2025)
+              Evolução Histórica da Vegetação Nativa ({periodoSerie === "completa" ? "1985–2025" : "2018–2025"})
             </h3>
-            <p className="pits-reveal text-xs text-muted-foreground mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               Série histórica auditada de cobertura vegetal nativa (MapBiomas Coleção {mb.colecao})
             </p>
           </div>
-          <span className="text-xs px-2.5 py-0.5 rounded-full bg-secondary/15 text-secondary border border-secondary/25 font-semibold font-mono">
-            {mb.anoReferencia}: {mb.vegetacao_nativa_pct}%
-          </span>
+          <div className="flex items-center gap-2">
+            <div className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5 text-[11px]">
+              <button
+                type="button"
+                onClick={() => setPeriodoSerie("recente")}
+                className={`px-2 py-0.5 rounded font-medium ${periodoSerie === "recente" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}
+              >
+                2018–2025
+              </button>
+              <button
+                type="button"
+                onClick={() => setPeriodoSerie("completa")}
+                className={`px-2 py-0.5 rounded font-medium ${periodoSerie === "completa" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}
+              >
+                1985–2025
+              </button>
+            </div>
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-secondary/15 text-secondary border border-secondary/25 font-semibold font-mono">
+              {mb.anoReferencia}: {mb.vegetacao_nativa_pct}%
+            </span>
+          </div>
         </div>
         <ResponsiveContainer width="100%" height={220}>
-          <LineChart data={mb.serie_vegetacao_nativa}>
+          <LineChart data={periodoSerie === "completa" ? mb.serie_vegetacao_nativa_completa : mb.serie_vegetacao_nativa}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
             <XAxis dataKey="ano" tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
             <YAxis domain={["dataMin - 2", "dataMax + 2"]} tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" unit="%" />

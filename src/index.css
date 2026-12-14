@@ -165,17 +165,8 @@
   .dark .text-accent-readable { color: hsl(42 70% 62%); }
   /* Bloco interno com contorno suave */
   .pits-block { @apply rounded-xl border border-border/70 bg-card/70 shadow-sm; }
-  /* Revela conteúdo secundário ao passar o mouse / focar sem vazar margens ou bordas quando recolhido */
-  .pits-reveal { @apply opacity-0 max-h-0 overflow-hidden pointer-events-none transition-all duration-200 group-hover:opacity-100 group-hover:max-h-64 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:max-h-64 group-focus-within:pointer-events-auto; }
-}
-
-.group:not(:hover):not(:focus-within) .pits-reveal {
-  margin-top: 0 !important;
-  margin-bottom: 0 !important;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-  border-top-width: 0 !important;
-  border-bottom-width: 0 !important;
+  /* Conteúdo auxiliar sempre legível em desktop e mobile (sem ocultamento em hover) */
+  .pits-reveal { @apply text-muted-foreground transition-colors; }
 }
 
 /* Leaflet — modo escuro */

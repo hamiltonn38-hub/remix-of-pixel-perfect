@@ -97,7 +97,16 @@ async function getToken(): Promise<string> {
     }),
   });
 
-  const json = (await res.json()) as any;
+interface GraphQLResponse<T = Record<string, unknown>> {
+  data?: T;
+  errors?: Array<{ message: string }>;
+}
+
+interface SignInData {
+  signIn?: { token?: string };
+}
+
+  const json = (await res.json()) as GraphQLResponse<SignInData>;
 
   if (json.errors?.length) {
     throw new Error(`MapBiomas signIn falhou: ${json.errors[0].message}`);
@@ -111,7 +120,7 @@ async function getToken(): Promise<string> {
   return token;
 }
 
-async function queryMapBiomas(query: string, variables: unknown, token: string) {
+async function queryMapBiomas(query: string, variables: unknown, token: string): Promise<GraphQLResponse> {
   const res = await fetch(MAPBIOMAS_API, {
     method: "POST",
     headers: {
@@ -120,7 +129,7 @@ async function queryMapBiomas(query: string, variables: unknown, token: string) 
     },
     body: JSON.stringify({ query, variables }),
   });
-  return res.json() as Promise<any>;
+  return res.json() as Promise<GraphQLResponse>;
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -157,7 +166,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     let data = await queryMapBiomas(query, variables, token);
 
     // Se o token expirou, reautentica uma vez
-    const authError = data.errors?.some((e: any) =>
+    const authError = data.errors?.some((e) =>
       /auth|token|unauthorized/i.test(e.message)
     );
     if (authError) {
@@ -167,7 +176,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     return res.status(200).json(data);
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("[proxy/mapbiomas/query]", err);
     return res.status(500).json({ errors: [{ message: "Internal server error" }] });
   }
