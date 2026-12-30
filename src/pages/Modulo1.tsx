@@ -154,14 +154,21 @@ export default function Modulo1() {
           </p>
           <div className="flex items-center gap-4">
             <div className="flex-1">
-              <div className="w-full h-3 bg-muted rounded-full overflow-hidden border border-border/50">
+              <div
+                role="progressbar"
+                aria-label="Percentual municipal de vegetação nativa"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.min(100, Math.round(coberturaReal))}
+                className="w-full h-3 bg-muted rounded-full overflow-hidden border border-border/50"
+              >
                 <div
-                  className="h-full rounded-full bg-secondary transition-all duration-700"
+                  className="h-full rounded-full bg-secondary transition-all duration-700 motion-reduce:transition-none"
                   style={{ width: `${Math.min(100, coberturaReal)}%` }}
                 />
               </div>
             </div>
-            <span className="text-sm font-mono font-extrabold text-secondary">{coberturaReal}%</span>
+            <span className="text-sm font-mono tabular-nums font-extrabold text-secondary">{coberturaReal}%</span>
           </div>
           <FonteInfo
             instituicao="Lei Federal nº 12.651/2012 / MapBiomas"
@@ -234,6 +241,7 @@ export default function Modulo1() {
         <PitsBarChart
           data={biomassaComparacao}
           xKey="faixa"
+          yUnit=" t/ha"
           height={240}
           bars={[{ key: "biomassa", name: "Biomassa Média de Referência (t/ha)", color: "hsl(var(--secondary))" }]}
         />
@@ -306,45 +314,47 @@ export default function Modulo1() {
       </div>
 
       {/* Espécies Nativas da Caatinga */}
-      <div className="pits-card overflow-x-auto">
-        <div className="flex items-center justify-between mb-3">
+      <div className="pits-card space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 className="pits-section-title">Espécies Nativas da Caatinga para Manejo Florestal Sustentável e Restauração</h2>
             <p className="text-xs text-muted-foreground">
               Nomenclatura taxonômica botânica aceita conforme Flora e Funga do Brasil (JBRJ)
             </p>
           </div>
-          <span className="text-xs px-2 py-0.5 rounded bg-muted text-muted-foreground font-mono">
+          <span className="text-xs px-2 py-0.5 rounded bg-muted text-muted-foreground font-mono self-start sm:self-auto shrink-0">
             Flora do Brasil / JBRJ
           </span>
         </div>
         <Detalhes titulo={`Ver tabela de espécies (${especiesNativasCaatinga.length})`}>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border text-xs text-foreground/80">
-                <th className="text-left py-2 px-3">Espécie</th>
-                <th className="text-left py-2 px-3">Nome Científico Aceito</th>
-                <th className="text-left py-2 px-3">Família Botânica</th>
-                <th className="text-left py-2 px-3">Origem Ecológica</th>
-                <th className="text-left py-2 px-3">Potencial e Uso Regional</th>
-              </tr>
-            </thead>
-            <tbody>
-              {especiesNativasCaatinga.map((e) => (
-                <tr key={e.especie} className="border-b border-border/50 hover:bg-muted/50 transition-colors">
-                  <td className="py-2.5 px-3 font-medium">{e.especie}</td>
-                  <td className="py-2.5 px-3 italic text-xs text-foreground font-medium">{e.nomeCientifico}</td>
-                  <td className="py-2.5 px-3 text-xs">{e.familia}</td>
-                  <td className="py-2.5 px-3 text-xs">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-success/15 text-success">
-                      {e.origem}
-                    </span>
-                  </td>
-                  <td className="py-2.5 px-3 text-xs text-muted-foreground">{e.uso}</td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border text-xs text-foreground/80">
+                  <th className="text-left py-2 px-3">Espécie</th>
+                  <th className="text-left py-2 px-3">Nome Científico Aceito</th>
+                  <th className="text-left py-2 px-3">Família Botânica</th>
+                  <th className="text-left py-2 px-3">Origem Ecológica</th>
+                  <th className="text-left py-2 px-3">Potencial e Uso Regional</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {especiesNativasCaatinga.map((e) => (
+                  <tr key={e.especie} className="border-b border-border/50 hover:bg-muted/50 transition-colors">
+                    <td className="py-2.5 px-3 font-medium">{e.especie}</td>
+                    <td className="py-2.5 px-3 italic text-xs text-foreground font-medium">{e.nomeCientifico}</td>
+                    <td className="py-2.5 px-3 text-xs">{e.familia}</td>
+                    <td className="py-2.5 px-3 text-xs">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-success/15 text-success">
+                        {e.origem}
+                      </span>
+                    </td>
+                    <td className="py-2.5 px-3 text-xs text-muted-foreground">{e.uso}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </Detalhes>
         <FonteInfo
           instituicao="Jardim Botânico do Rio de Janeiro (Flora e Funga do Brasil)"

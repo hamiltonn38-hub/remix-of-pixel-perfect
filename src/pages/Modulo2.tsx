@@ -221,6 +221,7 @@ export default function Modulo2() {
         <PitsBarChart
           data={produtividadeData}
           xKey="sistema"
+          xUnit=" t/ha"
           height={200}
           layout="vertical"
           yLabelWidth={140}
@@ -333,8 +334,8 @@ export default function Modulo2() {
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">{s.desc}</p>
 
-              <div className="flex items-start gap-1.5 p-2 bg-amber-500/10 border border-amber-500/30 rounded text-[11px] text-amber-900 dark:text-amber-300">
-                <AlertTriangle size={13} className="shrink-0 mt-0.5 text-amber-600" />
+              <div className="flex items-start gap-1.5 p-2 pits-alert-warning rounded text-[11px]">
+                <AlertTriangle size={13} className="shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{s.ressalvaBotanica}</span>
               </div>
 

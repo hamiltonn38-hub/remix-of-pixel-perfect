@@ -165,22 +165,22 @@ export function getConectoresManifest(): PainelFonteConector[] {
       seloIntegrado: true,
       status: "Auditado",
     },
-    fundeci: {
-      nome: "FUNDECI / Projeto Caatinga",
-      desc: "Acordos comunitários de manejo e monitoramento participativo de campo",
+    campo_participativo: {
+      nome: "Cadastro Participativo de Campo",
+      desc: "Acordos comunitários de manejo e monitoramento participativo local (aguardando registros)",
       variaveis: new Set(),
       anos: new Set(),
       datas: new Set(),
       tabelas: new Set(),
       urls: new Set(),
       seloIntegrado: false,
-      status: "Em estruturação",
+      status: "Aguardando coleta",
     },
   };
 
   for (const r of registros) {
     const instLower = r.instituicao.toLowerCase();
-    let key = "fundeci";
+    let key = "campo_participativo";
 
     if (instLower.includes("mapbiomas alerta")) {
       key = "mapbiomas_alerta";

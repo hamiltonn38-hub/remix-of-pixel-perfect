@@ -71,8 +71,8 @@ export default function SubIndexCard({
         <div className="flex justify-between items-baseline mb-1">
           {isAvailable ? (
             <>
-              <span className="pits-metric text-2xl">{value.toFixed(2)}</span>
-              <span className="text-xs text-muted-foreground">
+              <span className="pits-metric text-2xl tabular-nums">{value.toFixed(2)}</span>
+              <span className="text-xs text-muted-foreground tabular-nums">
                 {pct}% {inverted && <span className="text-[10px]">(carência)</span>}
               </span>
             </>
@@ -81,10 +81,17 @@ export default function SubIndexCard({
           )}
         </div>
 
-        <div className="w-full h-2 bg-muted rounded-full overflow-hidden border border-border/40">
+        <div
+          role="progressbar"
+          aria-label={`${label} (${acronym})`}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={isAvailable ? pct : undefined}
+          className="w-full h-2 bg-muted rounded-full overflow-hidden border border-border/40"
+        >
           {isAvailable && (
             <div
-              className={`h-full rounded-full transition-all duration-700 ${getBarColor(value)}`}
+              className={`h-full rounded-full transition-all duration-700 motion-reduce:transition-none ${getBarColor(value)}`}
               style={{ width: `${pct}%` }}
             />
           )}

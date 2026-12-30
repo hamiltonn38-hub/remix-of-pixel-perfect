@@ -7,7 +7,7 @@ export default function MunicipioSelector() {
 
   return (
     <div className="flex items-center gap-2">
-      <MapPin size={16} className="text-primary" />
+      <MapPin size={16} className="text-primary shrink-0" aria-hidden="true" />
       <Select
         value={selectedMunicipio.municipio}
         onValueChange={(v) => {
@@ -15,7 +15,10 @@ export default function MunicipioSelector() {
           if (m) setSelectedMunicipio(m);
         }}
       >
-        <SelectTrigger className="w-[140px] sm:w-[200px] bg-card border-border">
+        <SelectTrigger
+          aria-label="Selecionar município"
+          className="w-[140px] sm:w-[200px] bg-card border-border"
+        >
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

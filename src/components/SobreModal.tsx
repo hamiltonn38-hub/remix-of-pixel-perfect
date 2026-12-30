@@ -6,8 +6,11 @@ export default function SobreModal() {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <button className="flex items-center gap-2 text-xs text-sidebar-foreground/75 hover:text-sidebar-foreground transition-colors font-medium">
-          <Droplets size={14} />
+        <button
+          type="button"
+          className="flex items-center gap-2 text-xs text-sidebar-foreground/75 hover:text-sidebar-foreground transition-colors font-medium rounded px-1 py-0.5 focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+        >
+          <Droplets size={14} aria-hidden="true" />
           <span>Sobre a Plataforma</span>
         </button>
       </DialogTrigger>
@@ -67,14 +70,14 @@ export default function SobreModal() {
             </Detalhes>
           </div>
 
-          <Detalhes titulo="Sobre o Projeto FUNDECI/2025.0016 e Público-alvo">
+          <Detalhes titulo="Sobre o Escopo Territorial e Público-alvo">
             <div className="p-4 bg-secondary/5 rounded-xl border border-secondary/25 space-y-2">
-              <h3 className="font-semibold text-xs text-foreground">Projeto FUNDECI/2025.0016</h3>
+              <h3 className="font-semibold text-xs text-foreground">Escopo Territorial — Semiárido Cearense</h3>
               <p className="text-muted-foreground text-xs leading-relaxed">
-                Desenvolvido no âmbito do projeto <strong>FUNDECI/2025.0016</strong> para municípios-piloto do semiárido cearense.
+                Desenvolvido para planejamento socioenergético em <strong>10 municípios-piloto do semiárido cearense</strong> (Bioma Caatinga), integrando exclusivamente bases públicas oficiais e literatura científica revisada por pares.
               </p>
               <div className="pt-2 border-t border-border/40 text-xs text-muted-foreground">
-                <strong className="text-foreground">Público-alvo:</strong> Gestores públicos • Lideranças comunitárias • Pesquisadores • Financiadores
+                <strong className="text-foreground">Público-alvo:</strong> Gestores públicos • Lideranças comunitárias • Pesquisadores • Instituições de fomento
               </div>
             </div>
           </Detalhes>

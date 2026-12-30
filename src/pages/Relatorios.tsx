@@ -182,7 +182,11 @@ export default function Relatorios() {
             <Detalhes titulo="Ver descrição detalhada das variáveis e cadastros">
               <ul className="space-y-1.5 list-disc list-inside text-muted-foreground text-xs md:text-sm">
                 <li><strong>Carências IVS (Censo 2022):</strong> Água {(m.carencias.agua * 100).toFixed(1)}% · Esgoto {(m.carencias.esgoto * 100).toFixed(1)}% · Lixo {(m.carencias.lixo * 100).toFixed(1)}% · Déficit Renda {(m.carencias.renda * 100).toFixed(1)}%</li>
-                <li><strong>Economia (IBGE):</strong> Rendimento mediano R$ {m.economia_ibge.rendimento_mediano_mensal_2022_brl.toLocaleString("pt-BR")}/mês · PIB per capita R$ {m.economia_ibge.pib_per_capita_reais?.toLocaleString("pt-BR", { maximumFractionDigits: 0 }) ?? "—"}</li>
+                <li><strong>Economia (IBGE):</strong> Rendimento mediano R$ {m.economia_ibge.rendimento_mediano_mensal_2022_brl.toLocaleString("pt-BR")}/mês · PIB per capita{" "}
+                  {m.economia_ibge.pib_per_capita_reais !== null && m.economia_ibge.pib_per_capita_reais !== undefined
+                    ? `R$ ${m.economia_ibge.pib_per_capita_reais.toLocaleString("pt-BR", { maximumFractionDigits: 0 })}`
+                    : "Dados indisponíveis"}
+                </li>
                 <li><strong>Lenha Extraída (PEVS 2025):</strong> {m.lenha_pevs_m3_ano.toLocaleString("pt-BR")} m³/ano</li>
                 <li><strong>Cadastros de Campo Locais:</strong> {acordosMun.length} acordos de manejo · {psaMun.length} contratos PSA · {registrosMun.length} vistorias</li>
               </ul>
@@ -241,7 +245,8 @@ export default function Relatorios() {
                       <td className="py-2.5 px-3 text-xs text-muted-foreground">{r.gerado}</td>
                       <td className="py-2.5 px-3 text-right">
                         <button
-                          className="text-xs text-primary hover:underline font-medium"
+                          type="button"
+                          className="text-xs text-primary hover:underline font-medium rounded px-1"
                           onClick={async () => {
                             const { generateRelatorioPDF } = await import("@/lib/generatePDF");
                             const target = allMunicipios.find((mu) => mu.municipio === r.municipio) || m;

@@ -12,6 +12,7 @@ import time
 import hashlib
 import requests
 from datetime import datetime
+from _env_utils import get_mapbiomas_credentials
 
 ROOT_DIR = os.path.join(os.path.dirname(__file__), "..")
 RAW_DIR = os.path.join(ROOT_DIR, "data", "raw")
@@ -199,11 +200,10 @@ def main():
     })
 
     print("-> 7. Verificando API viva do MapBiomas Alerta v2 (GraphQL)...")
-    # Autenticar e consultar Quixada (territoryId 16656)
-    mb_email = "hamiltonn38@alu.ufc.br"
-    mb_pass = "Branquinha1!"
+    # Autenticar via variaveis de ambiente (.env / os.environ) e consultar Quixada (territoryId 16656)
     t0 = time.time()
     try:
+        mb_email, mb_pass = get_mapbiomas_credentials()
         r_auth = requests.post(
             "https://plataforma.alerta.mapbiomas.org/api/v2/graphql",
             json={"query": "mutation SignIn($email: String!, $password: String!) { signIn(email: $email, password: $password) { token } }", "variables": {"email": mb_email, "password": mb_pass}},

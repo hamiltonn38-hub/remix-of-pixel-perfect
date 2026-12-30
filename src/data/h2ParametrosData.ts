@@ -191,8 +191,8 @@ export const TECNOLOGIAS_H2: TecnologiaH2Info[] = [
     trl: { min: 7, tipico: 8, max: 9 },
     rendimento: { min: 2.40, tipico: 2.75, max: 2.95, unidade: "mol H2/mol CH4" },
     condicoes: "Reforma catalítica BSR + WGS, 700-850 °C, S/C 2.0-3.0, P 1-10 bar + PSA (82% rec.)",
-    referencia: "Alves et al. (2013); Vita et al. (2018); Int J Hydrogen Energy",
-    doi_url: "https://doi.org/10.1016/j.ijhydene.2013.04.140",
+    referencia: "Singh et al. (2025) Energies; Vita et al. (2018)",
+    doi_url: "https://doi.org/10.3390/en18102631",
   },
 ];
 

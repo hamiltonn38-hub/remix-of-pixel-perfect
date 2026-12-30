@@ -35,7 +35,7 @@ export const CONSTANTES_H2 = {
   PCI_H2: 120.0,
   /** Poder Calorífico Inferior do Metano (MJ/kg) */
   PCI_CH4: 50.0,
-  /** Densidade normal do metano a 0 °C, 1 atm (kg/Nm³) */
+  /** Densidade padrão do metano a 25 °C, 1 atm (kg/Sm³ — NIST; equivale a 0.7168 kg/Nm³ a 0 °C, 1 atm) */
   DENSIDADE_CH4_NM3: 0.657,
   /** Massa molar do Hidrogênio H2 (g/mol) */
   MASSA_MOLAR_H2: 2.016,

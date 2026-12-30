@@ -56,26 +56,26 @@ export default function FonteInfo({
 
   return (
     <div
-      className={`group/fonte text-[11px] text-muted-foreground flex flex-wrap items-center gap-1.5 ${
+      className={`text-[11px] text-muted-foreground flex flex-wrap items-center gap-1.5 ${
         inline ? "inline-flex" : "mt-2 pt-1.5 border-t border-border/50"
       } ${className}`}
     >
       <span className="font-medium">
         Fonte: <strong className="text-foreground">{instituicao}</strong> ({ano})
       </span>
-      <span className={inline ? "text-muted-foreground" : "text-muted-foreground hidden group-hover:inline group-focus-within:inline group-hover/fonte:inline group-focus-within/fonte:inline"}>•</span>
-      <span className={inline ? "" : "hidden group-hover:inline group-focus-within:inline group-hover/fonte:inline group-focus-within/fonte:inline"}>Consulta: {dataConsulta}</span>
+      <span className="text-muted-foreground" aria-hidden="true">•</span>
+      <span>Consulta: {dataConsulta}</span>
 
       {tabela && (
-        <TooltipProvider>
+        <TooltipProvider delayDuration={200}>
           <Tooltip>
             <TooltipTrigger asChild>
               <button
                 type="button"
-                className="text-muted-foreground hover:text-foreground inline-flex items-center gap-0.5 ml-0.5"
-                aria-label="Ver detalhes da fonte"
+                className="text-muted-foreground hover:text-foreground inline-flex items-center gap-0.5 ml-0.5 rounded focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={`Ver detalhes da fonte ${instituicao}`}
               >
-                <Info size={11} />
+                <Info size={11} aria-hidden="true" />
               </button>
             </TooltipTrigger>
             <TooltipContent className="max-w-xs text-xs p-2.5 space-y-1">
@@ -98,8 +98,8 @@ export default function FonteInfo({
       )}
 
       {podeExibirSelo && (
-        <span className="ml-auto inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-success/15 text-success">
-          <CheckCircle size={9} /> {selo} Integrado
+        <span className="ml-auto inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-success/15 text-success">
+          <CheckCircle size={10} aria-hidden="true" /> {selo} Integrado
         </span>
       )}
     </div>

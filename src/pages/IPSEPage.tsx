@@ -11,6 +11,7 @@ import {
 } from "@/lib/calcPits";
 import { PitsRadarChart } from "@/components/charts/PitsCharts";
 import MatrizQuadrantes from "@/components/MatrizQuadrantes";
+import RobustezRankingCard from "@/components/ipse/RobustezRankingCard";
 import IndicadorExplicado from "@/components/IndicadorExplicado";
 import { Sliders, ShieldAlert, Award, RotateCcw, CloudRain } from "lucide-react";
 import FonteInfo from "@/components/FonteInfo";
@@ -115,6 +116,7 @@ export default function IPSEPage() {
             <div className="flex flex-wrap justify-center lg:justify-start gap-2 pt-1">
               <button
                 type="button"
+                aria-pressed={lenteAnalitica === "prontidao"}
                 onClick={() => setLenteAnalitica("prontidao")}
                 className={`px-3 py-1 rounded-lg text-xs font-medium border ${
                   lenteAnalitica === "prontidao"
@@ -126,6 +128,7 @@ export default function IPSEPage() {
               </button>
               <button
                 type="button"
+                aria-pressed={lenteAnalitica === "inclusao"}
                 onClick={() => setLenteAnalitica("inclusao")}
                 className={`px-3 py-1 rounded-lg text-xs font-medium border ${
                   lenteAnalitica === "inclusao"
@@ -148,10 +151,10 @@ export default function IPSEPage() {
             <p className="text-xs text-muted-foreground font-medium">
               {lenteAnalitica === "inclusao" ? "IPSE Inclusão (0–1 relativo)" : "IPSE Prontidão (0–1 relativo)"}
             </p>
-            <p className="text-4xl font-extrabold text-primary my-1">
+            <p className="text-4xl font-extrabold text-primary my-1 tabular-nums">
               {ipseNormAtivo.toFixed(3)}
             </p>
-            <p className="text-xs text-muted-foreground font-mono">
+            <p className="text-xs text-muted-foreground font-mono tabular-nums">
               Bruto: {formatEnergy(ipseBrutoAtivo)}
             </p>
             <p className="text-[11px] text-muted-foreground mt-1">
@@ -195,21 +198,27 @@ export default function IPSEPage() {
               <Sliders size={16} className="text-secondary" />
               Regime e Parâmetros do PEL (Eq. 2)
             </h2>
-            <div className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5 text-[11px]">
+            <div className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5 text-xs">
               <button
                 type="button"
+                aria-pressed={regimePEL === "caatinga_pmfs"}
                 onClick={() => setRegimePEL("caatinga_pmfs")}
-                className={`px-2 py-0.5 rounded font-medium ${
-                  regimePEL === "caatinga_pmfs" ? "bg-secondary text-secondary-foreground" : "text-muted-foreground"
+                className={`px-2.5 py-0.5 rounded font-semibold transition-colors ${
+                  regimePEL === "caatinga_pmfs"
+                    ? "bg-secondary text-secondary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 Caatinga PMFS
               </button>
               <button
                 type="button"
+                aria-pressed={regimePEL === "floresta_energetica"}
                 onClick={() => setRegimePEL("floresta_energetica")}
-                className={`px-2 py-0.5 rounded font-medium ${
-                  regimePEL === "floresta_energetica" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+                className={`px-2.5 py-0.5 rounded font-semibold transition-colors ${
+                  regimePEL === "floresta_energetica"
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 Teto Artigo
@@ -232,6 +241,7 @@ export default function IPSEPage() {
               </span>
             </div>
             <Slider
+              aria-label={FAIXA_LITERATURA.f_i.label}
               value={[litParams.f_i]}
               min={regimeConfig.f_i_min}
               max={regimeConfig.f_i_max}
@@ -247,11 +257,12 @@ export default function IPSEPage() {
           <div>
             <div className="flex justify-between text-xs mb-1">
               <span>{FAIXA_LITERATURA.Y_i.label}</span>
-              <span className="font-mono font-bold text-secondary">
+              <span className="font-mono tabular-nums font-bold text-secondary">
                 {litParams.Y_i.toFixed(1)} {FAIXA_LITERATURA.Y_i.unit}
               </span>
             </div>
             <Slider
+              aria-label={FAIXA_LITERATURA.Y_i.label}
               value={[litParams.Y_i]}
               min={regimeConfig.Y_i_min}
               max={regimeConfig.Y_i_max}
@@ -267,11 +278,12 @@ export default function IPSEPage() {
           <div>
             <div className="flex justify-between text-xs mb-1">
               <span>{FAIXA_LITERATURA.PCI.label}</span>
-              <span className="font-mono font-bold text-secondary">
+              <span className="font-mono tabular-nums font-bold text-secondary">
                 {litParams.PCI.toFixed(1)} {FAIXA_LITERATURA.PCI.unit}
               </span>
             </div>
             <Slider
+              aria-label={FAIXA_LITERATURA.PCI.label}
               value={[litParams.PCI]}
               min={FAIXA_LITERATURA.PCI.min}
               max={FAIXA_LITERATURA.PCI.max}
@@ -284,11 +296,12 @@ export default function IPSEPage() {
           <div>
             <div className="flex justify-between text-xs mb-1">
               <span>{FAIXA_LITERATURA.eta.label}</span>
-              <span className="font-mono font-bold text-secondary">
+              <span className="font-mono tabular-nums font-bold text-secondary">
                 {(litParams.eta * 100).toFixed(0)}%
               </span>
             </div>
             <Slider
+              aria-label={FAIXA_LITERATURA.eta.label}
               value={[litParams.eta]}
               min={FAIXA_LITERATURA.eta.min}
               max={FAIXA_LITERATURA.eta.max}
@@ -301,11 +314,12 @@ export default function IPSEPage() {
           <div className="pt-2 border-t border-border/50 space-y-1.5">
             <div className="flex justify-between items-center text-xs">
               <span>Penalidade por Seca (δ_seca — Eq. 5)</span>
-              <span className="font-mono font-bold text-destructive">
+              <span className="font-mono tabular-nums font-bold text-destructive">
                 +{(droughtPenalty * 100).toFixed(0)}%
               </span>
             </div>
             <Slider
+              aria-label="Penalidade por seca delta seca"
               value={[droughtPenalty]}
               min={0}
               max={0.5}
@@ -343,7 +357,7 @@ export default function IPSEPage() {
             </span>
           </div>
 
-          <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg text-xs text-amber-800 dark:text-amber-300">
+          <div className="p-3 pits-alert-warning rounded-lg text-xs">
             <strong>Transparência Metodológica:</strong> O padrão oficial adotado é equiponderado (<strong>25% / 25% / 25% / 25%</strong>) sobre 4 variáveis reais do Censo 2022. Os sliders permitem testar sensibilidade ou aplicar futura calibração por <strong>AHP</strong>.
           </div>
 
@@ -353,17 +367,18 @@ export default function IPSEPage() {
                 <div>
                   <span className="font-medium text-foreground">
                     {ivsLabels[i].label}{" "}
-                    <span className="text-muted-foreground font-mono">
+                    <span className="text-muted-foreground font-mono tabular-nums">
                       ({(ivsLabels[i].val * 100).toFixed(1)}% em {m.municipio})
                     </span>
                   </span>
                   <p className="text-[10px] text-muted-foreground">{ivsLabels[i].desc}</p>
                 </div>
-                <span className="font-mono font-bold text-foreground">
+                <span className="font-mono tabular-nums font-bold text-foreground">
                   {(w * 100).toFixed(0)}%
                 </span>
               </div>
               <Slider
+                aria-label={`Peso IVS: ${ivsLabels[i].label}`}
                 value={[w]}
                 min={0.05}
                 max={0.60}
@@ -449,27 +464,36 @@ export default function IPSEPage() {
                       isSelected ? "bg-primary/10 font-medium" : "hover:bg-muted/40"
                     }`}
                   >
-                    <td className="py-2.5 px-3 text-xs">{i + 1}</td>
+                    <td className="py-2.5 px-3 text-xs tabular-nums">{i + 1}</td>
                     <td className="py-2.5 px-3 font-medium">
-                      {mu.municipio}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedMunicipio(mu);
+                        }}
+                        className="text-left hover:text-primary rounded"
+                      >
+                        {mu.municipio}
+                      </button>
                       {isSelected && (
                         <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-primary text-primary-foreground font-normal">
                           Ativo
                         </span>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-xs">
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-xs">
                       {mu.area_nativa_ha.toLocaleString("pt-BR")}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-xs">
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-xs">
                       {gjToMwh(mu.PEL).toLocaleString("pt-BR", { maximumFractionDigits: 0 })}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-xs">{mu.IVS.toFixed(4)}</td>
-                    <td className="py-2.5 px-3 text-right font-mono text-xs">{mu.IVS_star.toFixed(4)}</td>
-                    <td className="py-2.5 px-3 text-right font-mono text-xs font-semibold">
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-xs">{mu.IVS.toFixed(4)}</td>
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-xs">{mu.IVS_star.toFixed(4)}</td>
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-xs font-semibold">
                       {formatEnergy(brutoVal)}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-sm font-bold text-primary">
+                    <td className="py-2.5 px-3 text-right font-mono tabular-nums text-sm font-bold text-primary">
                       {normVal.toFixed(3)}
                     </td>
                     <td className="py-2.5 px-3 text-xs text-muted-foreground">
@@ -490,6 +514,9 @@ export default function IPSEPage() {
           url="https://brasil.mapbiomas.org/downloads/estatisticas/"
         />
       </div>
+
+      {/* Análise de Robustez e Sensibilidade Global (OCDE/JRC + Sobol) */}
+      <RobustezRankingCard />
     </div>
   );
 }

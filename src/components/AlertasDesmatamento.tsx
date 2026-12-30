@@ -3,6 +3,7 @@ import { useAlertasData } from "@/hooks/useAlertas";
 import { getMapBiomasMunicipio } from "@/data/mapbiomas";
 import { Satellite, AlertTriangle, Loader2, TreePine, Flame } from "lucide-react";
 import { DESMAT_SEVERITY } from "@/lib/constants";
+import { Skeleton } from "@/components/ui/skeleton";
 import FonteInfo from "./FonteInfo";
 import Detalhes from "./Detalhes";
 
@@ -63,11 +64,19 @@ export default function AlertasDesmatamento() {
           )}
         </div>
 
-        {/* Loading */}
+        {/* Loading (Skeleton sem salto de layout) */}
         {loading && (
-          <div className="flex items-center justify-center gap-2 py-8 text-muted-foreground">
-            <Loader2 size={18} className="animate-spin" />
-            <span className="text-sm">Consultando API v2 MapBiomas Alerta...</span>
+          <div role="status" aria-live="polite" className="space-y-3 mb-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <Skeleton className="h-[74px] rounded-lg" />
+              <Skeleton className="h-[74px] rounded-lg" />
+              <Skeleton className="h-[74px] rounded-lg" />
+              <Skeleton className="h-[74px] rounded-lg" />
+            </div>
+            <div className="flex items-center justify-center gap-2 text-muted-foreground">
+              <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+              <span className="text-xs">Consultando API v2 MapBiomas Alerta...</span>
+            </div>
           </div>
         )}
 
@@ -90,17 +99,17 @@ export default function AlertasDesmatamento() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
               <div className="p-3 bg-destructive/10 rounded-lg text-center border border-destructive/25">
                 <p className="text-[11px] text-muted-foreground font-medium">Total de Alertas</p>
-                <p className="text-xl font-extrabold text-destructive mt-0.5">{alerts.length}</p>
+                <p className="text-xl font-extrabold text-destructive mt-0.5 tabular-nums">{alerts.length}</p>
               </div>
               <div className="p-3 bg-destructive/10 rounded-lg text-center border border-destructive/25">
                 <p className="text-[11px] text-muted-foreground font-medium">Área Desmatada</p>
-                <p className="text-xl font-extrabold text-destructive mt-0.5">
+                <p className="text-xl font-extrabold text-destructive mt-0.5 tabular-nums">
                   {totalHa.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} ha
                 </p>
               </div>
               <div className="p-3 bg-accent/15 rounded-lg text-center border border-accent/30">
                 <p className="text-[11px] text-muted-foreground font-medium">Últimos 30 dias</p>
-                <p className="text-xl font-extrabold text-accent-readable mt-0.5">{recentes30d.length}</p>
+                <p className="text-xl font-extrabold text-accent-readable mt-0.5 tabular-nums">{recentes30d.length}</p>
               </div>
               <div className="p-3 bg-hydro/10 rounded-lg text-center border border-hydro/25">
                 <p className="text-[11px] text-muted-foreground font-medium">Bioma</p>
@@ -140,7 +149,7 @@ export default function AlertasDesmatamento() {
                           <td className="py-2 px-2">
                             {detDate ? detDate.toLocaleDateString("pt-BR") : "—"}
                           </td>
-                          <td className="py-2 px-2 text-right font-medium">
+                          <td className="py-2 px-2 text-right font-medium tabular-nums">
                             {a.areaHa.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}
                           </td>
                           <td className="py-2 px-2">

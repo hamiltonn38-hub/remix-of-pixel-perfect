@@ -47,12 +47,22 @@ export default function IPSEGauge({
     return `${val.toFixed(0)} GJ/ano`;
   };
 
+  const ariaDescription = isAvailable
+    ? `${lensLabel}: ${value.toFixed(2)} (${label})${
+        rawIpse !== undefined && rawIpse !== null
+          ? `, bruto ${formatRaw(rawIpse)} (${equationLabel})`
+          : ""
+      }`
+    : `${lensLabel}: Dados indisponíveis`;
+
   return (
     <div className="flex flex-col items-center text-center">
       <svg
         width={size}
         height={Math.round(size * 0.84)}
         viewBox="0 0 100 84"
+        role="img"
+        aria-label={ariaDescription}
         className="block"
       >
         <circle
@@ -79,14 +89,14 @@ export default function IPSEGauge({
             strokeDashoffset={offset}
             strokeLinecap="round"
             transform="rotate(135 50 46)"
-            className="transition-all duration-1000 ease-out"
+            className="transition-all duration-1000 ease-out motion-reduce:transition-none"
           />
         )}
         <text
           x="50"
           y="43"
           textAnchor="middle"
-          className="fill-foreground text-[19px] font-bold tracking-tight"
+          className="fill-foreground text-[19px] font-bold tracking-tight tabular-nums"
         >
           {isAvailable ? value.toFixed(2) : "N/C"}
         </text>
@@ -101,10 +111,15 @@ export default function IPSEGauge({
       </svg>
       <div className="mt-1 text-center">
         <p className="text-xs font-semibold text-foreground tracking-tight">{lensLabel}</p>
-        {rawIpse !== undefined && rawIpse !== null && (
-          <p className="text-[10px] text-muted-foreground mt-0.5 font-medium">
-            Bruto: {formatRaw(rawIpse)} ({equationLabel})
-          </p>
+        {!isAvailable ? (
+          <p className="text-[11px] text-muted-foreground italic mt-0.5">Dados indisponíveis</p>
+        ) : (
+          rawIpse !== undefined &&
+          rawIpse !== null && (
+            <p className="text-[10px] text-muted-foreground mt-0.5 font-medium tabular-nums">
+              Bruto: {formatRaw(rawIpse)} ({equationLabel})
+            </p>
+          )
         )}
       </div>
     </div>

@@ -97,7 +97,7 @@ export default function Modulo4() {
 
       {/* Painel Dinâmico de Conectores do MANIFEST.json */}
       <div className="space-y-2">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
           <h2 className="text-sm font-semibold tracking-wide uppercase text-muted-foreground">
             Painel de Conectores Oficiais (Gerado Dinamicamente do MANIFEST.json)
           </h2>
@@ -145,13 +145,14 @@ export default function Modulo4() {
 
       {/* Séries Históricas com Eixos Separados e Rotulagem Honesta */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
             Séries Temporais de Cobertura Nativa e Estoque Derivado
           </h2>
-          <div className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5 text-[11px]">
+          <div className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5 text-[11px] self-start sm:self-auto">
             <button
               type="button"
+              aria-pressed={periodoSerie === "recente"}
               onClick={() => setPeriodoSerie("recente")}
               className={`px-2.5 py-0.5 rounded font-medium ${
                 periodoSerie === "recente" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
@@ -161,6 +162,7 @@ export default function Modulo4() {
             </button>
             <button
               type="button"
+              aria-pressed={periodoSerie === "completa"}
               onClick={() => setPeriodoSerie("completa")}
               className={`px-2.5 py-0.5 rounded font-medium ${
                 periodoSerie === "completa" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
@@ -173,7 +175,7 @@ export default function Modulo4() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div className="pits-card space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h2 className="pits-section-title">
                   Série Histórica de Vegetação Nativa ({periodoSerie === "completa" ? "1985–2025" : "2018–2025"})
@@ -182,7 +184,7 @@ export default function Modulo4() {
                   Dado anual direto de sensoriamento remoto (MapBiomas Col. 11)
                 </p>
               </div>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-secondary/15 text-secondary border border-secondary/25 font-semibold font-mono">
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-secondary/15 text-secondary border border-secondary/25 font-semibold font-mono tabular-nums self-start sm:self-auto shrink-0">
                 2025: {m.cobertura_nativa_pct}%
               </span>
             </div>
@@ -193,6 +195,7 @@ export default function Modulo4() {
                 xKey="ano"
                 height={240}
                 yDomain={[0, 100]}
+                yUnit="%"
                 lines={[
                   {
                     key: "cobertura",
@@ -205,7 +208,7 @@ export default function Modulo4() {
               />
             ) : (
               <div className="h-[240px] flex items-center justify-center text-xs text-muted-foreground italic">
-                Histórico indisponível
+                Dados indisponíveis
               </div>
             )}
 
@@ -239,6 +242,7 @@ export default function Modulo4() {
               <PitsBarChart
                 data={serieBiomassaDerivada}
                 xKey="ano"
+                yUnit=" t/ha"
                 height={240}
                 bars={[
                   {
@@ -250,7 +254,7 @@ export default function Modulo4() {
               />
             ) : (
               <div className="h-[240px] flex items-center justify-center text-xs text-muted-foreground italic">
-                Histórico indisponível
+                Dados indisponíveis
               </div>
             )}
 
@@ -287,8 +291,8 @@ export default function Modulo4() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div className="pits-block p-3">
             <p className="text-[11px] text-muted-foreground font-medium">Normal Climatológica (1991–2020)</p>
-            <p className="text-xl font-extrabold text-hydro mt-1">
-              {m.clima_normal_mm ? `${m.clima_normal_mm} mm/ano` : "Dados indisponíveis"}
+            <p className="text-xl font-extrabold text-hydro mt-1 tabular-nums">
+              {m.clima_normal_mm !== null ? `${m.clima_normal_mm} mm/ano` : "Dados indisponíveis"}
             </p>
             <p className="text-[11px] text-muted-foreground mt-1">
               {m.clima_normal_estacao
@@ -336,6 +340,7 @@ export default function Modulo4() {
             <PitsBarChart
               data={normalMensalChart}
               xKey="mes"
+              yUnit=" mm"
               height={200}
               bars={[{ key: "mm", name: "Precipitação Média Mensal (mm)", color: "hsl(var(--hydro))" }]}
             />
@@ -469,15 +474,16 @@ export default function Modulo4() {
                       <td className="py-2 px-3 text-xs text-muted-foreground max-w-xs truncate" title={r.detalhes}>{r.detalhes}</td>
                       <td className="py-2 px-3 text-right">
                         <button
+                          type="button"
                           onClick={() => {
                             removeRegistroCampo(r.id);
                             toast.info("Registro de campo excluído.");
                           }}
-                          className="text-destructive hover:opacity-80 p-1"
+                          className="text-destructive hover:opacity-80 p-1 rounded"
                           title="Remover registro"
-                          aria-label="Remover registro"
+                          aria-label={`Remover registro de campo em ${r.localidade}`}
                         >
-                          <Trash2 size={13} />
+                          <Trash2 size={13} aria-hidden="true" />
                         </button>
                       </td>
                     </tr>
@@ -491,13 +497,13 @@ export default function Modulo4() {
             <Activity size={32} className="mx-auto text-muted-foreground/50" />
             <h3 className="text-sm font-semibold text-foreground">Sem registros — aguardando coleta de campo</h3>
             <p className="text-xs text-muted-foreground max-w-lg mx-auto leading-relaxed">
-              O módulo de monitoramento participativo em <strong>{m.municipio}</strong> aguarda os registros de campo do projeto <strong>FUNDECI/2025.0016</strong>. Cadastre apontamentos acima; eles são sincronizados com os relatórios.
+              O módulo de monitoramento participativo em <strong>{m.municipio}</strong> aguarda os registros locais de campo. Cadastre apontamentos acima; eles são sincronizados com os relatórios.
             </p>
           </div>
         )}
 
         <FonteInfo
-          instituicao="Monitoramento Participativo de Campo / Projeto FUNDECI"
+          instituicao="Monitoramento Participativo de Campo (Coleta Local)"
           ano={2026}
           dataConsulta="11/10/2026"
           tabela="Cadernos de Campo e Vistorias Comunitárias"

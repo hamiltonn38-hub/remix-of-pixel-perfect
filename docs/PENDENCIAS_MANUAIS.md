@@ -8,7 +8,7 @@ Status geral: **TODAS AS PENDÊNCIAS FORAM RESOLVIDAS OU ENQUADRADAS CONFORME AS
 
 ## 1. Alertas de Desmatamento — MapBiomas Alerta (Item M1-7)
 - **Status:** **RESOLVIDO VIA API OFICIAL**
-- **Resolução:** Utilizando as credenciais fornecidas pelo usuário (`hamiltonn38@alu.ufc.br`), o script `scripts/download_alertas.py` realizou a autenticação JWT na API GraphQL v2 do MapBiomas Alerta (`https://plataforma.alerta.mapbiomas.org/api/v2/graphql`), mapeou os IDs de território dos 10 municípios cearenses (Quixadá: 16656, Crateús: 18673, Iguatu: 15941, Sobral: 17533, Juazeiro do Norte: 16029, Crato: 19697, Senador Pompeu: 15538, Tauá: 18661, Canindé: 15727, Cascavel: 17102) e baixou todos os alertas validados pelo SAD-Caatinga.
+- **Resolução:** Utilizando as credenciais de ambiente (`MAPBIOMAS_EMAIL` e `MAPBIOMAS_PASSWORD` via `.env`), o script `scripts/download_alertas.py` realizou a autenticação JWT na API GraphQL v2 do MapBiomas Alerta (`https://plataforma.alerta.mapbiomas.org/api/v2/graphql`), mapeou os IDs de território dos 10 municípios cearenses (Quixadá: 16656, Crateús: 18673, Iguatu: 15941, Sobral: 17533, Juazeiro do Norte: 16029, Crato: 19697, Senador Pompeu: 15538, Tauá: 18661, Canindé: 15727, Cascavel: 17102) e baixou todos os alertas validados pelo SAD-Caatinga.
 - **Arquivo bruto gerado:** `data/raw/mapbiomas_alertas_municipios.json` (SHA-256: `6a269312f52c0e8a8f0f834b7dff855d16e87b4d8405a3da82469c39067cb9b8`).
 
 ---
@@ -23,8 +23,8 @@ Status geral: **TODAS AS PENDÊNCIAS FORAM RESOLVIDAS OU ENQUADRADAS CONFORME AS
 
 ---
 
-## 3. Acordos de Manejo e Monitoramento Participativo FUNDECI (Itens M3-1 e M4-5)
+## 3. Acordos de Manejo e Monitoramento Participativo Local (Itens M3-1 e M4-5)
 - **Status:** **ENQUADRADO CONFORME REGRA 2(c) ("DADOS INDISPONÍVEIS / ESTADO VAZIO")**
-- **Resolução:** O usuário confirmou formalmente que o projeto FUNDECI ainda não se concretizou no campo. Em cumprimento estrito à Regra 1 (proibido inventar dados) e Regra 2(c) (exibir estado vazio / dados indisponíveis quando o dado empírico não existir publicamente nem em campo), os indicadores foram estruturados com valor `null` e rótulo explicativo `"Dados indisponíveis - Projeto FUNDECI em estruturação"`.
-- **Ação futura quando o projeto for a campo:** Quando os técnicos do FUNDECI iniciarem as atividades, poderão alimentar diretamente as planilhas `data/raw/fundeci_acordos_manejo.json` e `data/raw/fundeci_monitoramento_campo.json` ou utilizar o formulário administrativo da plataforma.
+- **Resolução:** Em cumprimento estrito à Regra 1 (proibido inventar dados) e Regra 2(c) (exibir estado vazio / dados indisponíveis quando o dado empírico não existir publicamente nem em campo), os indicadores foram estruturados com valor `null` e rótulo explicativo `"Dados indisponíveis (aguardando coleta de campo local)"`.
+- **Ação futura quando houver coleta de campo:** Quando técnicos ou comunidades iniciarem os registros locais, poderão alimentar diretamente o cadastro participativo offline-first da plataforma ou importar arquivos JSON de campo.
 

@@ -126,7 +126,7 @@ $$\eta_{th, A} = \frac{m_{H2} \cdot \text{PCI}_{H2}}{m_{biomassa} \cdot \text{PC
 | **Gaseificação ar-vapor** | — | — | — | — | — | 6–7 | Campoy et al. (2009) Fuel Proc Tech |
 | **Gaseificação $O_2$-vapor** | — | — | — | — | — | 6–7 | Maurer et al. (2016) Biomass Bioen |
 | **Pirólise rápida + Reforma** | — | — | — | — | — | 4–5 | Trane et al. (2012) Int J Hydrogen |
-| **Reforma de biogás (BSR)** | — | — | — | — | — | 8–9 | Alves et al. (2013); Vita et al. (2018) |
+| **Reforma de biogás (BSR)** | — | — | — | — | — | 8–9 | Singh et al. (2025) Energies; Vita et al. (2018) |
 
 ---
 

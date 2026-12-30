@@ -3,6 +3,7 @@ import { usePits } from "@/context/PitsContext";
 import { gjToMwh } from "@/lib/calcPits";
 import { getMapBiomasMunicipio } from "@/data/mapbiomas";
 import MatrizQuadrantes from "@/components/MatrizQuadrantes";
+import CorredoresBioenergeticosCard from "@/components/geoespacial/CorredoresBioenergeticosCard";
 import IndicadorExplicado from "@/components/IndicadorExplicado";
 import FonteInfo from "@/components/FonteInfo";
 import { ArrowLeftRight, ArrowUpDown, CheckCircle2 } from "lucide-react";
@@ -60,9 +61,9 @@ export default function Comparador() {
     {
       label: "PIB per Capita (IBGE)",
       fn: (m: typeof selectedMunicipio) =>
-        m.economia_ibge.pib_per_capita_reais
+        m.economia_ibge.pib_per_capita_reais !== null && m.economia_ibge.pib_per_capita_reais !== undefined
           ? `R$ ${m.economia_ibge.pib_per_capita_reais.toLocaleString("pt-BR", { maximumFractionDigits: 0 })}`
-          : "—",
+          : "Dados indisponíveis",
     },
     {
       label: "Quadrante de Planejamento",
@@ -109,7 +110,7 @@ export default function Comparador() {
       fn: (m: typeof selectedMunicipio) => {
         const mb = getMapBiomasMunicipio(m.codigoIBGE);
         const s = mb?.serie_vegetacao_nativa_completa;
-        if (!s || s.length === 0) return "—";
+        if (!s || s.length === 0) return "Dados indisponíveis";
         const p85 = s[0].pct;
         const p25 = s[s.length - 1].pct;
         const diff = (p25 - p85).toFixed(1);
@@ -148,7 +149,7 @@ export default function Comparador() {
     {
       label: "Normal Pluviométrica 1991–2020 (INMET)",
       fn: (m: typeof selectedMunicipio) =>
-        m.clima_normal_mm ? `${m.clima_normal_mm} mm (${m.clima_normal_estacao?.estacao})` : "—",
+        m.clima_normal_mm !== null ? `${m.clima_normal_mm} mm (${m.clima_normal_estacao?.estacao})` : "Dados indisponíveis",
     },
   ];
 
@@ -191,7 +192,7 @@ export default function Comparador() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <Select value={munA} onValueChange={setMunA}>
-              <SelectTrigger className="h-9 text-xs">
+              <SelectTrigger aria-label="Selecionar 1º município para comparação" className="h-9 text-xs">
                 <SelectValue placeholder="Município 1" />
               </SelectTrigger>
               <SelectContent>
@@ -203,7 +204,7 @@ export default function Comparador() {
               </SelectContent>
             </Select>
             <Select value={munB} onValueChange={setMunB}>
-              <SelectTrigger className="h-9 text-xs">
+              <SelectTrigger aria-label="Selecionar 2º município para comparação" className="h-9 text-xs">
                 <SelectValue placeholder="Município 2" />
               </SelectTrigger>
               <SelectContent>
@@ -215,7 +216,7 @@ export default function Comparador() {
               </SelectContent>
             </Select>
             <Select value={munC} onValueChange={setMunC}>
-              <SelectTrigger className="h-9 text-xs">
+              <SelectTrigger aria-label="Selecionar 3º município para comparação (opcional)" className="h-9 text-xs">
                 <SelectValue placeholder="Município 3 (opcional)" />
               </SelectTrigger>
               <SelectContent>
@@ -259,7 +260,7 @@ export default function Comparador() {
                 <tr key={row.label} className="border-b border-border/40 hover:bg-muted/30">
                   <td className="py-2 px-3 font-medium text-foreground">{row.label}</td>
                   {selecionados.map((mu, slotIdx) => (
-                    <td key={`${slotIdx}-${mu.codigoIBGE}`} className="py-2 px-3 text-right font-mono text-foreground/90">
+                    <td key={`${slotIdx}-${mu.codigoIBGE}`} className="py-2 px-3 text-right font-mono tabular-nums text-foreground/90">
                       {row.fn(mu)}
                     </td>
                   ))}
@@ -283,7 +284,7 @@ export default function Comparador() {
             </p>
           </div>
           <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortField)}>
-            <SelectTrigger className="w-60 h-8 text-xs">
+            <SelectTrigger aria-label="Critério de ordenação da tabela de municípios" className="w-full sm:w-60 h-8 text-xs">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -323,15 +324,26 @@ export default function Comparador() {
                       isSel ? "bg-primary/10 font-semibold" : "hover:bg-muted/40"
                     }`}
                   >
-                    <td className="py-2 px-2">{idx + 1}</td>
-                    <td className="py-2 px-2">{mu.municipio}</td>
-                    <td className="py-2 px-2 text-right font-mono">{mu.cobertura_nativa_pct}%</td>
-                    <td className="py-2 px-2 text-right font-mono">
+                    <td className="py-2 px-2 tabular-nums">{idx + 1}</td>
+                    <td className="py-2 px-2">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedMunicipio(mu);
+                        }}
+                        className="text-left hover:text-primary rounded"
+                      >
+                        {mu.municipio}
+                      </button>
+                    </td>
+                    <td className="py-2 px-2 text-right font-mono tabular-nums">{mu.cobertura_nativa_pct}%</td>
+                    <td className="py-2 px-2 text-right font-mono tabular-nums">
                       {gjToMwh(mu.PEL).toLocaleString("pt-BR", { maximumFractionDigits: 0 })}
                     </td>
-                    <td className="py-2 px-2 text-right font-mono">{mu.IVS.toFixed(4)}</td>
-                    <td className="py-2 px-2 text-right font-mono text-primary">{mu.IPSE_norm.toFixed(3)}</td>
-                    <td className="py-2 px-2 text-right font-mono text-secondary">{mu.IPSE_inclusao_norm.toFixed(3)}</td>
+                    <td className="py-2 px-2 text-right font-mono tabular-nums">{mu.IVS.toFixed(4)}</td>
+                    <td className="py-2 px-2 text-right font-mono tabular-nums text-primary">{mu.IPSE_norm.toFixed(3)}</td>
+                    <td className="py-2 px-2 text-right font-mono tabular-nums text-secondary">{mu.IPSE_inclusao_norm.toFixed(3)}</td>
                     <td className="py-2 px-2 text-[11px]">{mu.quadrante.titulo}</td>
                   </tr>
                 );
@@ -347,6 +359,9 @@ export default function Comparador() {
           tabela="Base consolidada e auditada no MANIFEST.json"
         />
       </div>
+
+      {/* Inteligência Geoespacial: Clusters LISA + Corredores Bioenergéticos Cooperativos */}
+      <CorredoresBioenergeticosCard />
     </div>
   );
 }

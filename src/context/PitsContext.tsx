@@ -262,7 +262,7 @@ export function PitsProvider({ children }: { children: React.ReactNode }) {
   const exportFieldBackupJSON = useCallback(() => {
     return JSON.stringify(
       {
-        sistema: "PITS — Backup de Cadastros de Campo (FUNDECI)",
+        sistema: "PITS — Backup de Cadastros Participativos de Campo",
         exportado_em: new Date().toISOString(),
         acordos,
         psaContratos,

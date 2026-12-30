@@ -39,7 +39,7 @@ export default function IndicadorExplicado({
       <DialogTrigger asChild>
         <button
           type="button"
-          className={`inline-flex items-center gap-1 rounded-md border border-border/70 bg-muted/50 hover:bg-primary/10 hover:border-primary/40 hover:text-primary text-muted-foreground transition-colors ${
+          className={`inline-flex items-center gap-1 rounded-md border border-border/70 bg-muted/50 hover:bg-primary/10 hover:border-primary/40 hover:text-primary text-muted-foreground transition-colors focus-visible:ring-2 focus-visible:ring-ring ${
             compact ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-0.5 text-[11px]"
           } font-medium shrink-0`}
           aria-label={`Entender ${titulo}`}
@@ -106,8 +106,8 @@ export default function IndicadorExplicado({
               <strong className="text-foreground">Fonte oficial:</strong> {fonte}
             </p>
             {limitacoes && (
-              <div className="flex items-start gap-1.5 text-amber-800 dark:text-amber-300 bg-amber-500/10 border border-amber-500/25 p-2 rounded">
-                <AlertCircle size={13} className="shrink-0 mt-0.5" />
+              <div className="flex items-start gap-1.5 pits-alert-warning p-2 rounded">
+                <AlertCircle size={13} className="shrink-0 mt-0.5" aria-hidden="true" />
                 <span>
                   <strong>Limitação / Cuidado na leitura:</strong> {limitacoes}
                 </span>

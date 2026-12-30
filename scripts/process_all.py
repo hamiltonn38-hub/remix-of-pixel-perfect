@@ -568,19 +568,19 @@ def main():
 
         # 10. Projetos Comunitários e Monitoramento Participativo (Regra 2c)
         manifest_entries.append({
-            "municipio": nome, "codigoIBGE": code, "variavel": "acordos_comunitarios_fundeci",
+            "municipio": nome, "codigoIBGE": code, "variavel": "acordos_comunitarios_locais",
             "valor": None, "unidade": "acordos formalizados", "ano": 2026,
-            "instituicao": "FUNDECI / Projeto Caatinga", "tabela": "Acordos Comunitários de Conservação",
-            "variavel_codigo": "Status: Dados indisponíveis (Projeto FUNDECI em estruturação)",
+            "instituicao": "Cadastro Participativo Local", "tabela": "Acordos Comunitários de Conservação",
+            "variavel_codigo": "Status: Dados indisponíveis (aguardando coleta de campo local)",
             "url": "NÃO APLICÁVEL",
             "data_consulta": "11/10/2026", "raw_file": None,
             "raw_sha256": None,
         })
         manifest_entries.append({
-            "municipio": nome, "codigoIBGE": code, "variavel": "monitoramento_participativo_fundeci",
+            "municipio": nome, "codigoIBGE": code, "variavel": "monitoramento_participativo_local",
             "valor": None, "unidade": "pontos monitorados", "ano": 2026,
-            "instituicao": "FUNDECI / Comunidades", "tabela": "Monitoramento de Campo Participativo",
-            "variavel_codigo": "Status: Dados indisponíveis (Projeto FUNDECI em estruturação)",
+            "instituicao": "Cadastro Participativo Local", "tabela": "Monitoramento de Campo Participativo",
+            "variavel_codigo": "Status: Dados indisponíveis (aguardando coleta de campo local)",
             "url": "NÃO APLICÁVEL",
             "data_consulta": "11/10/2026", "raw_file": None,
             "raw_sha256": None,
@@ -675,9 +675,9 @@ def main():
                 "vegetacao_nativa_2025_ha": bio_mun.get("vegetacao_nativa_2025_ha"),
                 "fonte": "SFB/IFN-CE e Sampaio & Silva (2005)",
             },
-            "projetos_comunitarios_fundeci": {
+            "projetos_comunitarios_locais": {
                 "status": "Dados indisponíveis",
-                "motivo": "Projeto FUNDECI em estruturação; sem acordos comunitários formalizados ou dados de campo até o momento",
+                "motivo": "Aguardando coleta de campo local; sem acordos comunitários formalizados registrados na base pública",
                 "acordos_comunitarios": None,
                 "monitoramento_participativo": None,
             },

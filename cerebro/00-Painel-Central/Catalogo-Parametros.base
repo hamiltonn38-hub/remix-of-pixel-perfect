@@ -1,0 +1,63 @@
+filters:
+  and:
+    - 'file.hasTag("parametro")'
+    - not:
+        - 'file.inFolder("99-Templates")'
+
+properties:
+  note.parametro_chave:
+    displayName: "Chave do Parâmetro"
+  note.dominio:
+    displayName: "Domínio"
+  note.status_pits:
+    displayName: "Status PITS"
+  note.minimo:
+    displayName: "Mínimo"
+  note.tipico:
+    displayName: "Típico"
+  note.maximo:
+    displayName: "Máximo"
+  note.unidade:
+    displayName: "Unidade"
+  note.doi_url:
+    displayName: "DOI / URL"
+  note.nota_literatura:
+    displayName: "Nota de Literatura"
+
+views:
+  - type: table
+    name: "Parâmetros & Lacunas"
+    groupBy:
+      property: note.status_pits
+      direction: ASC
+    order:
+      - file.name
+      - note.parametro_chave
+      - note.dominio
+      - note.status_pits
+      - note.minimo
+      - note.tipico
+      - note.maximo
+      - note.unidade
+      - note.doi_url
+      - note.nota_literatura
+
+  - type: kanban
+    name: "Kanban de Curadoria"
+    groupBy:
+      property: note.status_pits
+      direction: ASC
+    groupOrder:
+      - "LACUNA_SEM_FONTE"
+      - "CANDIDATO_EM_ESTUDO"
+      - "VALIDADO_PRONTO_CSV"
+      - "HOMOLOGADO_EM_PRODUCAO"
+    order:
+      - file.name
+      - note.parametro_chave
+      - note.dominio
+      - note.minimo
+      - note.tipico
+      - note.maximo
+      - note.unidade
+      - note.nota_literatura

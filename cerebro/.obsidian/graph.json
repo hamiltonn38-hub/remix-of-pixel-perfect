@@ -1,0 +1,72 @@
+{
+  "collapse-filter": false,
+  "search": "",
+  "showTags": true,
+  "showAttachments": false,
+  "hideUnresolved": false,
+  "showOrphans": true,
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {
+      "query": "tag:#literatura",
+      "color": {
+        "a": 1,
+        "rgb": 13936707
+      }
+    },
+    {
+      "query": "tag:#evolucao",
+      "color": {
+        "a": 1,
+        "rgb": 2385280
+      }
+    },
+    {
+      "query": "tag:#parametro",
+      "color": {
+        "a": 1,
+        "rgb": 11675419
+      }
+    },
+    {
+      "query": "tag:#dominio/biogas",
+      "color": {
+        "a": 1,
+        "rgb": 3369803
+      }
+    },
+    {
+      "query": "tag:#dominio/hidrogenio",
+      "color": {
+        "a": 1,
+        "rgb": 3049131
+      }
+    },
+    {
+      "query": "tag:#dominio/caatinga",
+      "color": {
+        "a": 1,
+        "rgb": 1468985
+      }
+    },
+    {
+      "query": "tag:#engenharia",
+      "color": {
+        "a": 1,
+        "rgb": 8672307
+      }
+    }
+  ],
+  "collapse-display": false,
+  "showArrow": true,
+  "textFadeMultiplier": 0,
+  "nodeSizeMultiplier": 1.1,
+  "lineSizeMultiplier": 1,
+  "collapse-forces": true,
+  "centerStrength": 0.5,
+  "repelStrength": 10,
+  "linkStrength": 1,
+  "linkDistance": 250,
+  "scale": 1,
+  "close": false
+}

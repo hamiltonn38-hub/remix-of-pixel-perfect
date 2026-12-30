@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { BookOpen, Search, Compass, ArrowRight, ShieldCheck, Layers } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
+import FonteInfo from "@/components/FonteInfo";
 
 interface TermoGlossario {
   sigla: string;
@@ -151,7 +152,7 @@ const TERMOS: TermoGlossario[] = [
       "Modelagem estequiométrica e termodinâmica preliminar. Rota A avalia gaseificação de biomassa lenhosa ou palma cultivada; Rota B avalia reforma a vapor de biogás (BSR) ancorada no potencial teórico de dejetos dos rebanhos (IBGE PPM + fatores IPCC 2019).",
     comoLerNoPlanejamento:
       "Serve para triagem científica e identificação de gargalos (ex.: demanda estequiométrica de água no semiárido), não sendo projeto de engenharia nem previsão comercial.",
-    fonte: "IEA Bioenergy Task 33, Alves et al. (2013), IPCC (2019) e NIST",
+    fonte: "IEA Bioenergy Task 33, Singh et al. (2025), IPCC (2019) e NIST",
   },
   {
     sigla: "TRL",
@@ -264,7 +265,7 @@ export default function Glossario() {
             <strong className="text-foreground">Zero dados inventados:</strong> todos os indicadores exibidos vêm de bases oficiais auditadas (IBGE, MapBiomas, INMET, IPECE, SFB) com hash SHA-256 em <code className="text-foreground">data/MANIFEST.json</code>.
           </div>
           <div className="pits-block p-3">
-            <strong className="text-foreground">Dados ausentes são declarados:</strong> quando não há dado em campo (ex.: biodigestores ou acordos FUNDECI) ou a estação climática tem menos de 80% de horas medidas, a tela informa explicitamente sem preencher com zero.
+            <strong className="text-foreground">Dados ausentes são declarados:</strong> quando não há dado em campo (ex.: biodigestores ou acordos comunitários) ou a estação climática tem menos de 80% de horas medidas, a tela informa explicitamente sem preencher com zero.
           </div>
           <div className="pits-block p-3">
             <strong className="text-foreground">Botão "Entenda" em tudo:</strong> qualquer card ou gráfico explica em linguagem simples o que mede, o que indica no município, como afeta decisões e suas limitações.
@@ -280,8 +281,9 @@ export default function Glossario() {
             Glossário Completo de Siglas e Indicadores ({termosFiltrados.length})
           </h2>
           <div className="relative w-full sm:w-72">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <Input
+              aria-label="Buscar sigla, indicador ou conceito no glossário"
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
               placeholder="Buscar sigla, indicador ou conceito..."
@@ -295,6 +297,7 @@ export default function Glossario() {
             <button
               key={cat}
               type="button"
+              aria-pressed={categoria === cat}
               onClick={() => setCategoria(cat)}
               className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
                 categoria === cat
@@ -331,6 +334,12 @@ export default function Glossario() {
             </div>
           ))}
         </div>
+        <FonteInfo
+          instituicao="PITS / IBGE, MapBiomas Col. 11, INMET, SFB/IFN-CE, IPECE, IEA Bioenergy"
+          ano={2026}
+          dataConsulta="15/12/2026"
+          tabela="Glossário Científico e Especificação Metodológica (docs/MODELO.md)"
+        />
       </div>
     </div>
   );

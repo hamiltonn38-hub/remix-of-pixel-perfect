@@ -1,0 +1,56 @@
+filters:
+  and:
+    - 'file.hasTag("literatura")'
+    - not:
+        - 'file.inFolder("99-Templates")'
+
+properties:
+  note.autores:
+    displayName: "Autores"
+  note.ano:
+    displayName: "Ano"
+  note.dominio:
+    displayName: "Domínio"
+  note.perfil_impacto:
+    displayName: "Perfil de Impacto"
+  note.tipo_estudo:
+    displayName: "Tipo de Estudo"
+  note.aplicabilidade_semiarido:
+    displayName: "Aplicabilidade Semiárido"
+  note.citacoes_aprox:
+    displayName: "Citações (aprox.)"
+  note.doi_url:
+    displayName: "DOI / URL"
+
+views:
+  - type: table
+    name: "Tabela Científica"
+    sort:
+      - property: note.ano
+        direction: DESC
+      - property: note.citacoes_aprox
+        direction: DESC
+    order:
+      - file.name
+      - note.autores
+      - note.ano
+      - note.dominio
+      - note.perfil_impacto
+      - note.tipo_estudo
+      - note.aplicabilidade_semiarido
+      - note.citacoes_aprox
+      - note.doi_url
+
+  - type: cards
+    name: "Galeria de Artigos"
+    sort:
+      - property: note.ano
+        direction: DESC
+    order:
+      - file.name
+      - note.autores
+      - note.ano
+      - note.dominio
+      - note.perfil_impacto
+      - note.tipo_estudo
+      - note.aplicabilidade_semiarido

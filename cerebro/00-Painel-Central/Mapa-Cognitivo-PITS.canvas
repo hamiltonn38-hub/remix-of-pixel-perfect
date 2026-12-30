@@ -1,0 +1,339 @@
+{
+  "nodes": [
+    {
+      "id": "a100000000000001",
+      "type": "group",
+      "x": 560,
+      "y": 0,
+      "width": 1120,
+      "height": 320,
+      "label": "Super Cérebro",
+      "color": "#845433"
+    },
+    {
+      "id": "a100000000000002",
+      "type": "group",
+      "x": 0,
+      "y": 400,
+      "width": 460,
+      "height": 1180,
+      "label": "Ala Científica",
+      "color": "#336B4B"
+    },
+    {
+      "id": "a100000000000003",
+      "type": "group",
+      "x": 560,
+      "y": 400,
+      "width": 1120,
+      "height": 520,
+      "label": "Modelos Científicos PITS",
+      "color": "#D4A843"
+    },
+    {
+      "id": "a100000000000004",
+      "type": "group",
+      "x": 560,
+      "y": 1000,
+      "width": 1120,
+      "height": 580,
+      "label": "Funil de Evolução",
+      "color": "#246580"
+    },
+    {
+      "id": "a100000000000005",
+      "type": "group",
+      "x": 1780,
+      "y": 400,
+      "width": 460,
+      "height": 1180,
+      "label": "Ala de Engenharia",
+      "color": "#5B6E7D"
+    },
+    {
+      "id": "b100000000000001",
+      "type": "file",
+      "x": 600,
+      "y": 60,
+      "width": 320,
+      "height": 220,
+      "file": "00-Painel-Central/00-Home-Super-Cerebro.md",
+      "color": "#845433"
+    },
+    {
+      "id": "b100000000000002",
+      "type": "file",
+      "x": 960,
+      "y": 60,
+      "width": 320,
+      "height": 220,
+      "file": "05-Memoria-da-Equipe/Curriculo-Continuo-e-Lacunas.md",
+      "color": "#845433"
+    },
+    {
+      "id": "b100000000000003",
+      "type": "file",
+      "x": 1320,
+      "y": 60,
+      "width": 320,
+      "height": 220,
+      "file": "05-Memoria-da-Equipe/Inventario-Sincronizado-PITS.md",
+      "color": "#845433"
+    },
+    {
+      "id": "c100000000000001",
+      "type": "file",
+      "x": 40,
+      "y": 460,
+      "width": 380,
+      "height": 180,
+      "file": "02-Dominios-Cientificos/Biogas-e-Biodigestao-Semiarido.md",
+      "color": "#336B4B"
+    },
+    {
+      "id": "c100000000000002",
+      "type": "file",
+      "x": 40,
+      "y": 680,
+      "width": 380,
+      "height": 180,
+      "file": "02-Dominios-Cientificos/Hidrogenio-e-Termoquimica-Biomassa.md",
+      "color": "#2E86AB"
+    },
+    {
+      "id": "c100000000000003",
+      "type": "file",
+      "x": 40,
+      "y": 900,
+      "width": 380,
+      "height": 180,
+      "file": "02-Dominios-Cientificos/Manejo-Florestal-Caatinga-e-PMFS.md",
+      "color": "#166A39"
+    },
+    {
+      "id": "c100000000000004",
+      "type": "file",
+      "x": 40,
+      "y": 1120,
+      "width": 380,
+      "height": 180,
+      "file": "02-Dominios-Cientificos/Climatologia-INMET-e-Geoespacial.md",
+      "color": "#246580"
+    },
+    {
+      "id": "c100000000000005",
+      "type": "file",
+      "x": 40,
+      "y": 1340,
+      "width": 380,
+      "height": 180,
+      "file": "02-Dominios-Cientificos/Vulnerabilidade-Socioeconomica-e-IPSE.md",
+      "color": "#D4A843"
+    },
+    {
+      "id": "d100000000000001",
+      "type": "text",
+      "x": 600,
+      "y": 460,
+      "width": 1040,
+      "height": 180,
+      "text": "## Núcleo IPSE & Guardrails Invioláveis\n\n- **Lente de Prontidão:** `IPSE_prontidão = PEL / IVS*`\n- **Lente de Inclusão:** `IPSE_inclusão = PEL × IVS*`\n- **Módulos satélites (Biogás e H₂):** neutralidade estrita `ΔIPSE = 0`\n- **Proveniência:** zero dados fictícios (`null` → `\"Dados indisponíveis\"`), rastreável a `data/MANIFEST.json` (SHA-256)",
+      "color": "#D4A843"
+    },
+    {
+      "id": "d100000000000002",
+      "type": "file",
+      "x": 600,
+      "y": 680,
+      "width": 500,
+      "height": 200,
+      "file": "00-Painel-Central/Base-Literatura.base"
+    },
+    {
+      "id": "d100000000000003",
+      "type": "file",
+      "x": 1140,
+      "y": 680,
+      "width": 500,
+      "height": 200,
+      "file": "00-Painel-Central/Catalogo-Parametros.base"
+    },
+    {
+      "id": "e100000000000001",
+      "type": "file",
+      "x": 600,
+      "y": 1060,
+      "width": 1040,
+      "height": 240,
+      "file": "00-Painel-Central/Funil-Evolucao-PITS.base"
+    },
+    {
+      "id": "e100000000000002",
+      "type": "text",
+      "x": 600,
+      "y": 1340,
+      "width": 1040,
+      "height": 200,
+      "text": "## Ciclo de Promoção para Produção (`src/`)\n\n1. `1-Estudo` — levantamento de fontes revisadas por pares e normas oficiais\n2. `2-Hipotese-Simulacao` — dedução matemática, testes numéricos e checagem de limites físicos\n3. `3-Pronto-Para-PITS` — parâmetros validados, monotonicidade verificada e `respeita_guardrails: true`\n4. `4-Implementado` — revisão independente Escritor/Revisor + `npm test`, `tsc --noEmit`, `lint`, `build`",
+      "color": "#246580"
+    },
+    {
+      "id": "f100000000000001",
+      "type": "file",
+      "x": 1820,
+      "y": 480,
+      "width": 380,
+      "height": 240,
+      "file": "03-Engenharia-Simulacao/Metodos-Numericos-e-Simulacao-Web-Python.md",
+      "color": "#845433"
+    },
+    {
+      "id": "f100000000000002",
+      "type": "file",
+      "x": 1820,
+      "y": 800,
+      "width": 380,
+      "height": 240,
+      "file": "03-Engenharia-Simulacao/Arquitetura-PITS-React-Vite-Guardrails.md",
+      "color": "#845433"
+    },
+    {
+      "id": "f100000000000003",
+      "type": "text",
+      "x": 1820,
+      "y": 1120,
+      "width": 380,
+      "height": 240,
+      "text": "## Auditoria Automatizada\n\n- `python3 scripts/cerebro_sync.py --sync`\n- `python3 scripts/cerebro_sync.py --check`\n- `npm test` (Vitest + guardrails)\n- `npx tsc --noEmit`\n- `npm run lint`\n- `npm run build`",
+      "color": "#5B6E7D"
+    }
+  ],
+  "edges": [
+    {
+      "id": "0a00000000000001",
+      "fromNode": "b100000000000001",
+      "fromSide": "right",
+      "toNode": "b100000000000002",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "prioriza ciclos"
+    },
+    {
+      "id": "0a00000000000002",
+      "fromNode": "b100000000000002",
+      "fromSide": "right",
+      "toNode": "b100000000000003",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "audita lacunas"
+    },
+    {
+      "id": "0a00000000000003",
+      "fromNode": "b100000000000001",
+      "fromSide": "bottom",
+      "toNode": "d100000000000001",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "governa"
+    },
+    {
+      "id": "0a00000000000004",
+      "fromNode": "b100000000000003",
+      "fromSide": "bottom",
+      "toNode": "d100000000000003",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "sincroniza CSVs"
+    },
+    {
+      "id": "0a00000000000005",
+      "fromNode": "c100000000000001",
+      "fromSide": "right",
+      "toNode": "d100000000000002",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "literatura biogás"
+    },
+    {
+      "id": "0a00000000000006",
+      "fromNode": "c100000000000002",
+      "fromSide": "right",
+      "toNode": "d100000000000002",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "literatura H₂"
+    },
+    {
+      "id": "0a00000000000007",
+      "fromNode": "c100000000000003",
+      "fromSide": "right",
+      "toNode": "d100000000000001",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "PEL (PMFS)"
+    },
+    {
+      "id": "0a00000000000008",
+      "fromNode": "c100000000000004",
+      "fromSide": "right",
+      "toNode": "d100000000000001",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "δ_seca / GIS"
+    },
+    {
+      "id": "0a00000000000009",
+      "fromNode": "c100000000000005",
+      "fromSide": "right",
+      "toNode": "e100000000000001",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "IVS / duas lentes"
+    },
+    {
+      "id": "0a0000000000000a",
+      "fromNode": "d100000000000002",
+      "fromSide": "right",
+      "toNode": "d100000000000003",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "fundamenta faixas"
+    },
+    {
+      "id": "0a0000000000000b",
+      "fromNode": "d100000000000003",
+      "fromSide": "bottom",
+      "toNode": "e100000000000001",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "abastece hipóteses"
+    },
+    {
+      "id": "0a0000000000000c",
+      "fromNode": "e100000000000001",
+      "fromSide": "right",
+      "toNode": "f100000000000001",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "prototipa"
+    },
+    {
+      "id": "0a0000000000000d",
+      "fromNode": "f100000000000001",
+      "fromSide": "bottom",
+      "toNode": "f100000000000002",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "integra em src/"
+    },
+    {
+      "id": "0a0000000000000e",
+      "fromNode": "f100000000000002",
+      "fromSide": "bottom",
+      "toNode": "f100000000000003",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "valida release"
+    }
+  ]
+}

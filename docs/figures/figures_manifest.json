@@ -1,0 +1,37 @@
+{
+  "gerado_em": "2026-12-15T13:51:25",
+  "plataforma": "PITS — Plataforma de Inteligência Territorial Socioenergética (Framework HAMILTON)",
+  "padrao_visual": "Okabe-Ito colorblind-safe, layout=constrained, Type 42 PDF fonts, 300 DPI PNG",
+  "fontes_brutas": [
+    "data/processed/municipios_processed.json",
+    "data/processed/municipios_espacial.geojson"
+  ],
+  "n_municipios": 10,
+  "seed_deterministica": 42,
+  "figuras": {
+    "fig1": {
+      "png": "docs/figures/fig1_ipse_quadrantes_sensibilidade.png",
+      "pdf": "docs/figures/fig1_ipse_quadrantes_sensibilidade.pdf",
+      "dpi": 300,
+      "size_kb_png": 417.4
+    },
+    "fig2": {
+      "png": "docs/figures/fig2_bioenergia_biogas_ppm.png",
+      "pdf": "docs/figures/fig2_bioenergia_biogas_ppm.pdf",
+      "dpi": 300,
+      "size_kb_png": 367.4
+    },
+    "fig3": {
+      "png": "docs/figures/fig3_geoespacial_lisa_corredores.png",
+      "pdf": "docs/figures/fig3_geoespacial_lisa_corredores.pdf",
+      "dpi": 300,
+      "size_kb_png": 513.2
+    },
+    "fig4": {
+      "png": "docs/figures/fig4_fronteira_pareto_simulador.png",
+      "pdf": "docs/figures/fig4_fronteira_pareto_simulador.pdf",
+      "dpi": 300,
+      "size_kb_png": 697.7
+    }
+  }
+}

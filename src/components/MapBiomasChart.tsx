@@ -35,24 +35,24 @@ export default function MapBiomasChart() {
           </h2>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-          <div tabIndex={0} className="group pits-block p-3 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <div className="pits-block p-3 text-center">
             <p className="text-[11px] text-muted-foreground font-medium">Vegetação Nativa</p>
-            <p className="text-xl font-extrabold text-secondary mt-0.5">{mb.vegetacao_nativa_pct}%</p>
+            <p className="text-xl font-extrabold text-secondary mt-0.5 tabular-nums">{mb.vegetacao_nativa_pct}%</p>
             <p className="pits-reveal text-[10px] text-muted-foreground mt-0.5">Remanescentes florestais e savânicos</p>
           </div>
-          <div tabIndex={0} className="group pits-block p-3 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <div className="pits-block p-3 text-center">
             <p className="text-[11px] text-muted-foreground font-medium">Área Mapeada</p>
-            <p className="text-xl font-extrabold text-foreground mt-0.5">{mb.area_total_ha.toLocaleString("pt-BR")} ha</p>
+            <p className="text-xl font-extrabold text-foreground mt-0.5 tabular-nums">{mb.area_total_ha.toLocaleString("pt-BR")} ha</p>
             <p className="pits-reveal text-[10px] text-muted-foreground mt-0.5">Superfície territorial auditada</p>
           </div>
-          <div tabIndex={0} className="group pits-block p-3 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <div className="pits-block p-3 text-center">
             <p className="text-[11px] text-muted-foreground font-medium">Alertas Validados (SAD)</p>
-            <p className="text-xl font-extrabold text-destructive mt-0.5">
+            <p className="text-xl font-extrabold text-destructive mt-0.5 tabular-nums">
               {mb.desmatamento_2022_2023_ha > 0 ? `${mb.desmatamento_2022_2023_ha} ha` : "Sem alertas"}
             </p>
             <p className="pits-reveal text-[10px] text-muted-foreground mt-0.5">Supressão detectada por satélite</p>
           </div>
-          <div tabIndex={0} className="group pits-block p-3 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <div className="pits-block p-3 text-center">
             <p className="text-[11px] text-muted-foreground font-medium">Fonte Auditada</p>
             <p className="text-base font-bold text-secondary mt-0.5">MapBiomas Col. {mb.colecao}</p>
             <p className="pits-reveal text-[10px] text-muted-foreground mt-0.5">Ano base {mb.anoReferencia}</p>
@@ -77,8 +77,20 @@ export default function MapBiomasChart() {
                   outerRadius={100}
                   innerRadius={45}
                   paddingAngle={1}
-                  label={({ percentual }) =>
-                    percentual > 5 ? `${percentual}%` : ""
+                  label={({ x, y, cx, percentual }) =>
+                    percentual > 5 ? (
+                      <text
+                        x={x}
+                        y={y}
+                        fill="hsl(var(--foreground))"
+                        textAnchor={x > cx ? "start" : "end"}
+                        dominantBaseline="central"
+                        fontSize={11}
+                        fontWeight={600}
+                      >
+                        {`${percentual}%`}
+                      </text>
+                    ) : null
                   }
                   labelLine={false}
                 >
@@ -132,8 +144,8 @@ export default function MapBiomasChart() {
                       />
                       {c.classe}
                     </td>
-                    <td className="py-1.5 px-2 text-right">{c.area_ha.toLocaleString("pt-BR")}</td>
-                    <td className="py-1.5 px-2 text-right font-medium">{c.percentual}%</td>
+                    <td className="py-1.5 px-2 text-right tabular-nums">{c.area_ha.toLocaleString("pt-BR")}</td>
+                    <td className="py-1.5 px-2 text-right font-medium tabular-nums">{c.percentual}%</td>
                   </tr>
                 ))}
               </tbody>
@@ -166,6 +178,7 @@ export default function MapBiomasChart() {
             <div className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5 text-[11px]">
               <button
                 type="button"
+                aria-pressed={periodoSerie === "recente"}
                 onClick={() => setPeriodoSerie("recente")}
                 className={`px-2 py-0.5 rounded font-medium ${periodoSerie === "recente" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}
               >
@@ -173,13 +186,14 @@ export default function MapBiomasChart() {
               </button>
               <button
                 type="button"
+                aria-pressed={periodoSerie === "completa"}
                 onClick={() => setPeriodoSerie("completa")}
                 className={`px-2 py-0.5 rounded font-medium ${periodoSerie === "completa" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}
               >
                 1985–2025
               </button>
             </div>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-secondary/15 text-secondary border border-secondary/25 font-semibold font-mono">
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-secondary/15 text-secondary border border-secondary/25 font-semibold font-mono tabular-nums">
               {mb.anoReferencia}: {mb.vegetacao_nativa_pct}%
             </span>
           </div>

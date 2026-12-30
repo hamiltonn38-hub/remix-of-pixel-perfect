@@ -50,7 +50,7 @@ const ostromPrincipios = [
 const OSTROM_LABELS: Record<OstromStatus, { label: string; cls: string }> = {
   nao_avaliado: { label: "Não avaliado", cls: "bg-muted text-muted-foreground" },
   cumprido: { label: "Cumprido", cls: "bg-success/15 text-success" },
-  parcial: { label: "Parcial", cls: "bg-amber-500/15 text-amber-700 dark:text-amber-300" },
+  parcial: { label: "Parcial", cls: "bg-accent/20 text-accent-readable" },
   nao_cumprido: { label: "Não cumprido", cls: "bg-destructive/15 text-destructive" },
 };
 
@@ -249,11 +249,11 @@ export default function Modulo3() {
             <p className="text-[11px] text-muted-foreground">
               {acordosMunicipio.length > 0
                 ? `${acordosMunicipio.reduce((s, a) => s + a.areaHa, 0).toFixed(1)} ha cadastrados neste dispositivo`
-                : "Aguardando coleta de campo FUNDECI"}
+                : "Aguardando coleta de campo local"}
             </p>
           </div>
           <FonteInfo
-            instituicao="Cadastro Participativo / FUNDECI"
+            instituicao="Cadastro Participativo Local"
             ano={2026}
             dataConsulta="11/10/2026"
             tabela="Acordos Comunitários de Manejo (offline-first)"
@@ -388,14 +388,16 @@ export default function Modulo3() {
                       <td className="py-2.5 px-3 text-muted-foreground">{item.dataRegistro}</td>
                       <td className="py-2.5 px-3 text-right">
                         <button
+                          type="button"
                           onClick={() => {
                             removeAcordo(item.id);
                             toast.info("Registro removido.");
                           }}
-                          className="text-destructive hover:text-destructive/80 transition-colors p-1"
+                          className="text-destructive hover:text-destructive/80 transition-colors p-1 rounded"
                           title="Remover acordo"
+                          aria-label={`Remover acordo de ${item.comunidade}`}
                         >
-                          <Trash2 size={13} />
+                          <Trash2 size={13} aria-hidden="true" />
                         </button>
                       </td>
                     </tr>
@@ -415,7 +417,7 @@ export default function Modulo3() {
         )}
 
         <FonteInfo
-          instituicao="Cadastro Comunitário Territorial / Projeto FUNDECI"
+          instituicao="Cadastro Comunitário Territorial (Coleta Local)"
           ano={2026}
           dataConsulta="11/10/2026"
           tabela="Acordos Comunitários de Manejo da Caatinga"
@@ -475,7 +477,7 @@ export default function Modulo3() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div>
                     <Label htmlFor="psa-area" className="text-xs">Área (ha) *</Label>
                     <Input
@@ -576,15 +578,16 @@ export default function Modulo3() {
                           </td>
                           <td className="py-2 px-2 text-right">
                             <button
+                              type="button"
                               onClick={() => {
                                 removePsaContrato(item.id);
                                 toast.info("Registro de PSA removido.");
                               }}
-                              className="text-destructive hover:opacity-80 p-1"
+                              className="text-destructive hover:opacity-80 p-1 rounded"
                               title="Remover projeto"
-                              aria-label="Remover projeto"
+                              aria-label={`Remover projeto ${item.projeto}`}
                             >
-                              <Trash2 size={12} />
+                              <Trash2 size={12} aria-hidden="true" />
                             </button>
                           </td>
                         </tr>
@@ -640,9 +643,9 @@ export default function Modulo3() {
             const badge = OSTROM_LABELS[atual];
             return (
               <div key={p.numero} className="pits-block p-3 space-y-2">
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
                   <div className="flex items-start gap-2">
-                    <span className="text-xs font-mono font-bold px-1.5 py-0.5 rounded bg-primary/10 text-primary">
+                    <span className="text-xs font-mono tabular-nums font-bold px-1.5 py-0.5 rounded bg-primary/10 text-primary shrink-0">
                       #{p.numero}
                     </span>
                     <div>
@@ -660,7 +663,10 @@ export default function Modulo3() {
                       })
                     }
                   >
-                    <SelectTrigger className={`w-32 h-7 text-[10px] font-medium border-border/60 shrink-0 ${badge.cls}`}>
+                    <SelectTrigger
+                      aria-label={`Status do princípio de Ostrom ${p.numero}: ${p.nome}`}
+                      className={`w-full sm:w-32 h-7 text-[10px] font-medium border-border/60 shrink-0 ${badge.cls}`}
+                    >
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

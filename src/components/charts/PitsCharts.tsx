@@ -27,14 +27,15 @@ import {
 
 // ─────────────────────────── shared defaults ───────────────────────────
 
-/** Tooltip estilizado com o tema do app */
+/** Tooltip estilizado com contraste WCAG AA garantido em modo claro e escuro */
 function PitsTooltip({ active, payload, label }: TooltipProps<number, string>) {
   if (!active || !payload?.length) return null;
   return (
     <div
+      className="tabular-nums shadow-md"
       style={{
-        background: "hsl(var(--card))",
-        color: "hsl(var(--foreground))",
+        background: "hsl(var(--popover))",
+        color: "hsl(var(--popover-foreground))",
         border: "1px solid hsl(var(--border))",
         borderRadius: 8,
         padding: "8px 12px",
@@ -42,11 +43,38 @@ function PitsTooltip({ active, payload, label }: TooltipProps<number, string>) {
       }}
     >
       {label !== undefined && (
-        <p style={{ fontWeight: 600, marginBottom: 4 }}>{label}</p>
+        <p style={{ fontWeight: 600, marginBottom: 4, color: "hsl(var(--popover-foreground))" }}>
+          {label}
+        </p>
       )}
       {payload.map((item, i) => (
-        <p key={i} style={{ color: item.color ?? "inherit" }}>
-          {item.name}: <strong>{item.value}</strong>
+        <p
+          key={i}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 6,
+            color: "hsl(var(--popover-foreground))",
+          }}
+        >
+          <span
+            aria-hidden="true"
+            style={{
+              width: 8,
+              height: 8,
+              borderRadius: "9999px",
+              flexShrink: 0,
+              backgroundColor: item.color ?? "hsl(var(--primary))",
+            }}
+          />
+          <span>
+            {item.name}:{" "}
+            <strong>
+              {typeof item.value === "number"
+                ? item.value.toLocaleString("pt-BR")
+                : item.value}
+            </strong>
+          </span>
         </p>
       ))}
     </div>
@@ -81,6 +109,7 @@ interface PitsLineChartProps {
   xKey: string;
   height?: number;
   yDomain?: [number | "auto", number | "auto"];
+  yUnit?: string;
   showLegend?: boolean;
 }
 
@@ -90,14 +119,15 @@ export function PitsLineChart({
   xKey,
   height = 260,
   yDomain,
+  yUnit,
   showLegend = false,
 }: PitsLineChartProps) {
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <LineChart data={data}>
+      <LineChart data={data} margin={{ top: 8, right: 20, left: 0, bottom: 4 }}>
         <CartesianGrid {...GRID_PROPS} />
         <XAxis dataKey={xKey} {...AXIS_STYLE} />
-        <YAxis domain={yDomain} yAxisId="left" {...AXIS_STYLE} />
+        <YAxis domain={yDomain} yAxisId="left" unit={yUnit} {...AXIS_STYLE} />
         <Tooltip content={<PitsTooltip />} />
         {showLegend && <Legend />}
         {lines.map((l) => (
@@ -136,6 +166,8 @@ interface PitsBarChartProps {
   layout?: "horizontal" | "vertical";
   /** Width for the category axis label area (used in vertical layout) */
   yLabelWidth?: number;
+  xUnit?: string;
+  yUnit?: string;
   showLegend?: boolean;
 }
 
@@ -146,23 +178,25 @@ export function PitsBarChart({
   height = 250,
   layout = "horizontal",
   yLabelWidth = 80,
+  xUnit,
+  yUnit,
   showLegend = false,
 }: PitsBarChartProps) {
   const isVertical = layout === "vertical";
 
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <BarChart data={data} layout={layout}>
+      <BarChart data={data} layout={layout} margin={{ top: 8, right: 20, left: 0, bottom: 4 }}>
         <CartesianGrid {...GRID_PROPS} />
         {isVertical ? (
           <>
-            <XAxis type="number" {...AXIS_STYLE} />
+            <XAxis type="number" unit={xUnit} {...AXIS_STYLE} />
             <YAxis dataKey={xKey} type="category" width={yLabelWidth} {...AXIS_STYLE} />
           </>
         ) : (
           <>
             <XAxis dataKey={xKey} {...AXIS_STYLE} />
-            <YAxis {...AXIS_STYLE} />
+            <YAxis unit={yUnit} {...AXIS_STYLE} />
           </>
         )}
         <Tooltip content={<PitsTooltip />} />
@@ -270,7 +304,7 @@ export function PitsComposedChart({
 
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <ComposedChart data={data}>
+      <ComposedChart data={data} margin={{ top: 8, right: 20, left: 0, bottom: 4 }}>
         <CartesianGrid {...GRID_PROPS} />
         <XAxis dataKey={xKey} {...AXIS_STYLE} />
         <YAxis yAxisId="left" {...AXIS_STYLE} />

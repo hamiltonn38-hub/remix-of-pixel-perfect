@@ -172,7 +172,7 @@ export interface MunicipioPits {
   rotacao_culturas_estab: number;
   manejo_florestal_estab: number;
 
-  // Variáveis de campo FUNDECI (Regra 2c: null = "Dados indisponíveis")
+  // Variáveis de coleta de campo participativa (Regra 2c: null = "Dados indisponíveis")
   acordos_manejo_ativos: number | null;
   monitoramento_participativo_pontos: number | null;
   biodigestores_instalados: number | null;

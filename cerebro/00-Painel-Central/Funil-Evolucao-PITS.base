@@ -1,0 +1,59 @@
+filters:
+  and:
+    - 'file.hasTag("evolucao")'
+    - not:
+        - 'file.inFolder("99-Templates")'
+
+properties:
+  note.id_evolucao:
+    displayName: "ID"
+  note.dominio:
+    displayName: "Domínio"
+  note.estagio:
+    displayName: "Estágio"
+  note.prioridade:
+    displayName: "Prioridade"
+  note.impacto_plataforma:
+    displayName: "Impacto"
+  note.delta_ipse_zero:
+    displayName: "ΔIPSE = 0"
+  note.agente_proponente:
+    displayName: "Agente Proponente"
+
+views:
+  - type: kanban
+    name: "Kanban de Evolução"
+    groupBy:
+      property: note.estagio
+      direction: ASC
+    groupOrder:
+      - "1-Estudo"
+      - "2-Hipotese-Simulacao"
+      - "3-Pronto-Para-PITS"
+      - "4-Implementado"
+    sort:
+      - property: note.prioridade
+        direction: ASC
+    order:
+      - file.name
+      - note.id_evolucao
+      - note.dominio
+      - note.prioridade
+      - note.impacto_plataforma
+      - note.delta_ipse_zero
+      - note.agente_proponente
+
+  - type: table
+    name: "Roadmap Priorizado"
+    sort:
+      - property: note.prioridade
+        direction: ASC
+    order:
+      - file.name
+      - note.id_evolucao
+      - note.dominio
+      - note.estagio
+      - note.prioridade
+      - note.impacto_plataforma
+      - note.delta_ipse_zero
+      - note.agente_proponente

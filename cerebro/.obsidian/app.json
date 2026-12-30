@@ -1,0 +1,9 @@
+{
+  "strictLineBreaks": false,
+  "showFrontmatter": true,
+  "newFileLocation": "folder",
+  "newFileFolderPath": "01-Literatura",
+  "attachmentFolderPath": "99-Templates",
+  "alwaysUpdateLinks": true,
+  "readableLineLength": true
+}

@@ -1,6 +1,6 @@
 # PITS — Plataforma de Inteligência Territorial Socioenergética
 
-Plataforma web de inteligência territorial e planejamento socioenergético para municípios do semiárido cearense (Bioma Caatinga), desenvolvida no âmbito do **Projeto FUNDECI/2025.0016** (Framework HAMILTON).
+Plataforma web de inteligência territorial e planejamento socioenergético para municípios do semiárido cearense (Bioma Caatinga), estruturada no **Framework HAMILTON**.
 
 ## Princípios de Rigor Científico e Transparência
 

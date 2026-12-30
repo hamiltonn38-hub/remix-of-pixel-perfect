@@ -30,6 +30,8 @@ import {
 import { Slider } from "@/components/ui/slider";
 import IndicadorExplicado from "@/components/IndicadorExplicado";
 import Detalhes from "@/components/Detalhes";
+import IncertezaSateliteCard from "@/components/bioenergia/IncertezaSateliteCard";
+import { calcIncertezaH2MC } from "@/lib/calcSensibilidade";
 
 export default function H2SimuladorCard() {
   const { selectedMunicipio: m, litParams } = usePits();
@@ -84,18 +86,59 @@ export default function H2SimuladorCard() {
     [m.pecuaria_ppm, fatorColetaRebanho]
   );
 
+  const rotaBPpmIndisponivel = modoBiogas === "ppm" && biogasRebanho === null;
   const volumeCH4Ativo =
     modoBiogas === "ppm"
-      ? (biogasRebanho?.ch4_recuperavel_nm3_ano ?? 0)
+      ? (biogasRebanho?.ch4_recuperavel_nm3_ano ?? null)
       : volumeCH4Manual;
 
   const resultadosRotaB = useMemo(() => {
+    if (volumeCH4Ativo === null) {
+      return { min: null, tipico: null, max: null };
+    }
     const tecBiogas = TECNOLOGIAS_H2.find((t) => t.id === "reforma_biogas")!;
     const min = calcRotaB(volumeCH4Ativo, tecBiogas.rendimento.min, 0.25);
     const tipico = calcRotaB(volumeCH4Ativo, tecBiogas.rendimento.tipico, 0.18);
     const max = calcRotaB(volumeCH4Ativo, tecBiogas.rendimento.max, 0.10);
     return { min, tipico, max };
   }, [volumeCH4Ativo]);
+
+  const incertezaH2RotaA = useMemo(
+    () =>
+      calcIncertezaH2MC(
+        {
+          rota: "ROTA_A",
+          areaHa: areaBaseRotaA,
+          produtividadeBase,
+          fracaoManejo: fracaoEfetiva,
+          isCultivoAgricola,
+          rendimento: {
+            min: tecnologiaAtual.rendimento.min,
+            tipico: tecnologiaAtual.rendimento.tipico,
+            max: tecnologiaAtual.rendimento.max,
+          },
+          tetoEstequiometricoKgKg: especieAtual.limiteEstequiometrico_kg_kg,
+          pciBiomassa: especieAtual.pci_mj_kg.tipico,
+        },
+        { amostrasBase: 512, seed: 42 }
+      ),
+    [areaBaseRotaA, produtividadeBase, fracaoEfetiva, isCultivoAgricola, tecnologiaAtual, especieAtual]
+  );
+
+  const incertezaH2RotaB = useMemo(
+    () =>
+      calcIncertezaH2MC(
+        {
+          rota: "ROTA_B",
+          modoBiogas,
+          rebanho: m.pecuaria_ppm,
+          fatorColeta: fatorColetaRebanho,
+          volumeCH4Manual,
+        },
+        { amostrasBase: 512, seed: 42 }
+      ),
+    [modoBiogas, m.pecuaria_ppm, fatorColetaRebanho, volumeCH4Manual]
+  );
 
   return (
     <div className="pits-card space-y-5 border-primary/20 shadow-sm">
@@ -134,20 +177,22 @@ export default function H2SimuladorCard() {
                     m.pecuaria_ppm.caprino +
                     m.pecuaria_ppm.ovino +
                     m.pecuaria_ppm.suino
-                  ).toLocaleString("pt-BR")} cabeças) e coleta de ${(fatorColetaRebanho * 100).toFixed(0)}%, o potencial teórico recuperável de CH₄ é ${volumeCH4Ativo.toLocaleString("pt-BR")} Nm³/ano.`
+                  ).toLocaleString("pt-BR")} cabeças) e coleta de ${(fatorColetaRebanho * 100).toFixed(0)}%, o potencial teórico recuperável de CH₄ é ${
+                    volumeCH4Ativo !== null ? `${volumeCH4Ativo.toLocaleString("pt-BR")} Nm³/ano` : "Dados indisponíveis"
+                  }.`
             }
             comoAfetaPlanejamento={[
               "Permite comparar a escala energética teórica e verificar se há restrição hídrica no semiárido antes de propor projetos-piloto.",
               "Não altera o IPSE oficial municipal e não pressupõe viabilidade comercial imediata.",
             ]}
             formula="Rota A: M_H2 = A·Y·f·(1-u)·y_H2 | Rota B: CH₄ + 2 H₂O → CO₂ + 4 H₂ | PCI(H₂) = 120 MJ/kg"
-            fonte="IEA Bioenergy Task 33; Maggio et al. (2024); Alves et al. (2013); IPCC (2019); IBGE PPM"
+            fonte="IEA Bioenergy Task 33; Maggio et al. (2024); Singh et al. (2025) Energies; IPCC (2019); IBGE PPM"
             limitacoes="Não modela CAPEX/OPEX, logística de coleta nem purificação hídrica completa (apenas água estequiométrica mínima de reação)."
           />
         </div>
 
-        <div className="p-2.5 rounded-md bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs flex items-center gap-2 font-medium">
-          <AlertTriangle size={16} className="shrink-0" />
+        <div className="p-2.5 rounded-md pits-alert-warning text-xs flex items-center gap-2 font-medium">
+          <AlertTriangle size={16} className="shrink-0" aria-hidden="true" />
           <span>
             <strong>Aviso Metodológico Obrigatório:</strong> Potencial teórico-tecnológico. Não é projeto de engenharia nem previsão de produção comercial.
           </span>
@@ -166,14 +211,14 @@ export default function H2SimuladorCard() {
           }
         }}
       >
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="ROTA_A" className="flex items-center gap-2">
-            <Flame size={16} />
-            Rota A: Biomassa Sólida (Gaseificação)
+        <TabsList className="grid w-full grid-cols-1 sm:grid-cols-2 h-auto gap-1">
+          <TabsTrigger value="ROTA_A" className="flex items-center justify-center gap-2 py-2 whitespace-normal text-center text-xs sm:text-sm">
+            <Flame size={16} className="shrink-0" aria-hidden="true" />
+            <span>Rota A: Biomassa Sólida (Gaseificação)</span>
           </TabsTrigger>
-          <TabsTrigger value="ROTA_B" className="flex items-center gap-2">
-            <Zap size={16} />
-            Rota B: Biogás (Reforma a Vapor / BSR)
+          <TabsTrigger value="ROTA_B" className="flex items-center justify-center gap-2 py-2 whitespace-normal text-center text-xs sm:text-sm">
+            <Zap size={16} className="shrink-0" aria-hidden="true" />
+            <span>Rota B: Biogás (Reforma a Vapor / BSR)</span>
           </TabsTrigger>
         </TabsList>
 
@@ -182,14 +227,14 @@ export default function H2SimuladorCard() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-3.5 bg-muted/30 rounded-lg border border-border/60">
             {/* Seletor de Tecnologia */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+              <label htmlFor="h2-select-tecnologia" className="text-xs font-semibold text-foreground flex items-center justify-between">
                 <span>Tecnologia de Conversão</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono">
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono tabular-nums">
                   TRL {tecnologiaAtual.trl.tipico} (IEA)
                 </span>
               </label>
               <Select value={tecnologiaId} onValueChange={setTecnologiaId}>
-                <SelectTrigger className="text-xs">
+                <SelectTrigger id="h2-select-tecnologia" aria-label="Tecnologia de conversão de hidrogênio" className="text-xs">
                   <SelectValue placeholder="Selecione a tecnologia" />
                 </SelectTrigger>
                 <SelectContent>
@@ -205,14 +250,14 @@ export default function H2SimuladorCard() {
 
             {/* Seletor de Espécie */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+              <label htmlFor="h2-select-especie" className="text-xs font-semibold text-foreground flex items-center justify-between">
                 <span>Espécie / Matéria-Prima</span>
-                <span className="text-[10px] text-muted-foreground font-mono">
+                <span className="text-[10px] text-muted-foreground font-mono tabular-nums">
                   PCI: {especieAtual.pci_mj_kg.tipico} MJ/kg
                 </span>
               </label>
               <Select value={especieId} onValueChange={setEspecieId}>
-                <SelectTrigger className="text-xs">
+                <SelectTrigger id="h2-select-especie" aria-label="Espécie ou matéria-prima de biomassa" className="text-xs">
                   <SelectValue placeholder="Selecione a espécie" />
                 </SelectTrigger>
                 <SelectContent>
@@ -234,9 +279,10 @@ export default function H2SimuladorCard() {
               <div className="space-y-1.5">
                 <div className="flex justify-between items-center text-xs font-semibold">
                   <span>Área Cultivada Simulada (ha)</span>
-                  <span className="text-primary font-mono">{areaPalmaHa.toLocaleString("pt-BR")} ha</span>
+                  <span className="text-primary font-mono tabular-nums">{areaPalmaHa.toLocaleString("pt-BR")} ha</span>
                 </div>
                 <Slider
+                  aria-label="Área cultivada simulada de palma em hectares"
                   value={[areaPalmaHa]}
                   min={50}
                   max={2000}
@@ -244,7 +290,7 @@ export default function H2SimuladorCard() {
                   onValueChange={(val) => setAreaPalmaHa(val[0])}
                   className="mt-2"
                 />
-                <p className="text-[10px] text-amber-700 dark:text-amber-300">
+                <p className="text-[10px] text-accent-readable">
                   Palma forrageira é cultivo agrícola (não usa área de mata nativa). Produtividade adotada: {especieAtual.produtividadeRef_t_ha_ano} t de matéria seca/ha/ano (equiv. a ~167 t/ha/ano de cladódios frescos a 91% de umidade — exige secagem/desidratação prévia antes da gaseificação).
                 </p>
               </div>
@@ -252,9 +298,10 @@ export default function H2SimuladorCard() {
               <div className="space-y-1.5">
                 <div className="flex justify-between items-center text-xs font-semibold">
                   <span>Fração sob Manejo Sustentável (fᵢ)</span>
-                  <span className="text-primary font-mono">{(fracaoManejo * 100).toFixed(0)}% da área</span>
+                  <span className="text-primary font-mono tabular-nums">{(fracaoManejo * 100).toFixed(0)}% da área</span>
                 </div>
                 <Slider
+                  aria-label="Fração sob manejo sustentável da área nativa"
                   value={[fracaoManejo * 100]}
                   min={5}
                   max={30}
@@ -343,46 +390,44 @@ export default function H2SimuladorCard() {
                     <p className="text-[10px] text-muted-foreground mt-0.5">{card.sub}</p>
                   </div>
 
-                  <div className="space-y-2 text-xs">
+                  <div className="space-y-2 text-xs tabular-nums">
                     <div>
                       <p className="text-[11px] text-muted-foreground">Potencial Energético (MWh PCI/ano)</p>
-                      <p className="text-xl font-extrabold text-primary">
-                        {card.data ? card.data.pel_h2_mwh_ano.toLocaleString("pt-BR") : "—"}
+                      <p className="text-xl font-extrabold text-primary tabular-nums">
+                        {card.data ? card.data.pel_h2_mwh_ano.toLocaleString("pt-BR") : "Dados indisponíveis"}
                       </p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 pt-1 border-t border-border/40 text-[11px]">
                       <div>
                         <p className="text-[10px] text-muted-foreground">Produção H₂</p>
-                        <p className="font-bold text-foreground">
+                        <p className="font-bold text-foreground tabular-nums">
                           {card.data
-                            ? (card.data.massa_h2_kg_ano / 1000).toLocaleString("pt-BR", {
+                            ? `${(card.data.massa_h2_kg_ano / 1000).toLocaleString("pt-BR", {
                                 maximumFractionDigits: 1,
-                              })
-                            : "—"}{" "}
-                          t/ano
+                              })} t/ano`
+                            : "Dados indisponíveis"}
                         </p>
                       </div>
                       <div>
                         <p className="text-[10px] text-muted-foreground">Eficiência Térmica</p>
-                        <p className="font-bold text-foreground">
-                          {card.data ? `${card.data.eficiencia_conversao_pct}%` : "—"}
+                        <p className="font-bold text-foreground tabular-nums">
+                          {card.data ? `${card.data.eficiencia_conversao_pct}%` : "Dados indisponíveis"}
                         </p>
                       </div>
                     </div>
 
                     <div className="pt-1 border-t border-border/30">
                       <p className="text-[10px] text-muted-foreground flex items-center gap-1">
-                        <Droplets size={12} className="text-hydro shrink-0" />
+                        <Droplets size={12} className="text-hydro shrink-0" aria-hidden="true" />
                         Demanda Mín. Água Reação
                       </p>
-                      <p className="text-xs font-medium text-foreground">
+                      <p className="text-xs font-medium text-foreground tabular-nums">
                         {card.data
-                          ? card.data.demanda_agua_m3_ano.toLocaleString("pt-BR", {
+                          ? `${card.data.demanda_agua_m3_ano.toLocaleString("pt-BR", {
                               maximumFractionDigits: 1,
-                            })
-                          : "—"}{" "}
-                        m³/ano
+                            })} m³/ano`
+                          : "Dados indisponíveis"}
                       </p>
                     </div>
                   </div>
@@ -390,6 +435,41 @@ export default function H2SimuladorCard() {
               ))}
             </div>
           </div>
+
+          <IncertezaSateliteCard
+            titulo="Propagação de Incerteza (Monte Carlo) & Sobol/Jansen — H₂ Rota A"
+            subtitulo={`Intervalos [P5, P50, P95] truncados ao teto estequiométrico de ${especieAtual.nomePopular} (${especieAtual.limiteEstequiometrico_kg_kg} kg H₂/kg).`}
+            corTema="primary"
+            amostrasBase={incertezaH2RotaA?.amostrasBase}
+            totalAvaliacoes={incertezaH2RotaA?.totalAvaliacoes}
+            seed={incertezaH2RotaA?.seed}
+            indisponivel={!incertezaH2RotaA}
+            metricas={
+              incertezaH2RotaA
+                ? [
+                    {
+                      rotulo: "Potencial Energético H₂",
+                      unidade: "MWh PCI/ano",
+                      intervalo: incertezaH2RotaA.pelH2MWh,
+                      casasDecimais: 1,
+                    },
+                    {
+                      rotulo: "Massa de H₂ Produzida",
+                      unidade: "t H₂/ano",
+                      intervalo: incertezaH2RotaA.massaH2Toneladas,
+                      casasDecimais: 1,
+                    },
+                    {
+                      rotulo: "Água Mín. Estequiométrica",
+                      unidade: "m³/ano",
+                      intervalo: incertezaH2RotaA.demandaAguaM3,
+                      casasDecimais: 1,
+                    },
+                  ]
+                : []
+            }
+            fatoresSobol={incertezaH2RotaA?.fatoresSobol ?? []}
+          />
 
           <Detalhes titulo="Ver fontes e referências">
             <div className="pt-2 border-t border-border/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
@@ -423,9 +503,9 @@ export default function H2SimuladorCard() {
 
         {/* -------------------- CONTEÚDO ROTA B -------------------- */}
         <TabsContent value="ROTA_B" className="space-y-4 mt-4">
-          <div className="p-3.5 bg-amber-500/10 border border-amber-500/20 rounded-lg text-xs space-y-2">
-            <div className="flex items-center gap-2 font-semibold text-amber-700 dark:text-amber-400">
-              <Info size={16} />
+          <div className="p-3.5 pits-alert-warning rounded-lg text-xs space-y-2">
+            <div className="flex items-center gap-2 font-semibold">
+              <Info size={16} aria-hidden="true" />
               <span>Biodigestores Instalados vs. Potencial Teórico do Rebanho em {m.municipio}</span>
             </div>
             <p className="text-muted-foreground leading-relaxed">
@@ -435,9 +515,10 @@ export default function H2SimuladorCard() {
 
           {/* Seletor: Rebanho Real IBGE PPM vs Simulação Manual */}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5 text-xs">
+            <div className="inline-flex flex-wrap rounded-lg border border-border bg-muted/40 p-0.5 text-xs">
               <button
                 type="button"
+                aria-pressed={modoBiogas === "ppm"}
                 onClick={() => setModoBiogas("ppm")}
                 className={`px-3 py-1 rounded-md font-medium ${
                   modoBiogas === "ppm" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
@@ -447,6 +528,7 @@ export default function H2SimuladorCard() {
               </button>
               <button
                 type="button"
+                aria-pressed={modoBiogas === "manual"}
                 onClick={() => setModoBiogas("manual")}
                 className={`px-3 py-1 rounded-md font-medium ${
                   modoBiogas === "manual" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
@@ -455,8 +537,11 @@ export default function H2SimuladorCard() {
                 Volume Manual de CH₄
               </button>
             </div>
-            <span className="text-xs font-mono font-bold text-primary">
-              Metano disponível simulado: {volumeCH4Ativo.toLocaleString("pt-BR")} Nm³ CH₄/ano
+            <span className="text-xs font-mono tabular-nums font-bold text-primary">
+              Metano disponível simulado:{" "}
+              {rotaBPpmIndisponivel || volumeCH4Ativo === null
+                ? "Dados indisponíveis"
+                : `${volumeCH4Ativo.toLocaleString("pt-BR")} Nm³ CH₄/ano`}
             </span>
           </div>
 
@@ -471,15 +556,16 @@ export default function H2SimuladorCard() {
                 ].map((r) => (
                   <div key={r.nome} className="pits-block p-2 text-center">
                     <p className="text-[10px] text-muted-foreground">{r.nome} (IBGE PPM)</p>
-                    <p className="font-bold font-mono text-sm">{r.val.toLocaleString("pt-BR")}</p>
+                    <p className="font-bold font-mono tabular-nums text-sm">{r.val.toLocaleString("pt-BR")}</p>
                   </div>
                 ))}
               </div>
               <div className="flex justify-between items-center text-xs font-semibold">
                 <span>Fator de Coleta / Confinamento de Dejetos</span>
-                <span className="text-primary font-mono">{(fatorColetaRebanho * 100).toFixed(0)}% do rebanho</span>
+                <span className="text-primary font-mono tabular-nums">{(fatorColetaRebanho * 100).toFixed(0)}% do rebanho</span>
               </div>
               <Slider
+                aria-label="Fator de coleta ou confinamento de dejetos"
                 value={[fatorColetaRebanho * 100]}
                 min={5}
                 max={50}
@@ -494,21 +580,22 @@ export default function H2SimuladorCard() {
             <div className="p-3.5 bg-muted/30 rounded-lg border border-border/50 space-y-3">
               <div className="flex justify-between items-center text-xs font-semibold">
                 <span>Volume de Metano Biogênico para Simulação (Nm³ CH₄/ano)</span>
-                <span className="text-primary font-mono text-sm">
+                <span className="text-primary font-mono tabular-nums text-sm">
                   {volumeCH4Manual.toLocaleString("pt-BR")} Nm³/ano
                 </span>
               </div>
               <Slider
+                aria-label="Volume manual de metano biogênico em Nm³ por ano"
                 value={[volumeCH4Manual]}
                 min={20000}
                 max={500000}
                 step={10000}
                 onValueChange={(val) => setVolumeCH4Manual(val[0])}
               />
-              <div className="flex justify-between text-[10px] text-muted-foreground">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-[10px] text-muted-foreground">
                 <span>20.000 Nm³ (Pequeno porte rural)</span>
-                <span>100.000 Nm³ (Médio porte cooperativo)</span>
-                <span>500.000 Nm³ (Porte agroindustrial)</span>
+                <span className="sm:text-center">100.000 Nm³ (Médio porte cooperativo)</span>
+                <span className="sm:text-right">500.000 Nm³ (Porte agroindustrial)</span>
               </div>
             </div>
           )}
@@ -576,46 +663,44 @@ export default function H2SimuladorCard() {
                     <p className="text-[10px] text-muted-foreground mt-0.5">{card.sub}</p>
                   </div>
 
-                  <div className="space-y-2 text-xs">
+                  <div className="space-y-2 text-xs tabular-nums">
                     <div>
                       <p className="text-[11px] text-muted-foreground">Potencial Energético (MWh PCI/ano)</p>
-                      <p className="text-xl font-extrabold text-hydro">
-                        {card.data ? card.data.pel_h2_mwh_ano.toLocaleString("pt-BR") : "—"}
+                      <p className="text-xl font-extrabold text-hydro tabular-nums">
+                        {card.data ? card.data.pel_h2_mwh_ano.toLocaleString("pt-BR") : "Dados indisponíveis"}
                       </p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 pt-1 border-t border-border/40 text-[11px]">
                       <div>
                         <p className="text-[10px] text-muted-foreground">Massa H₂ Líquida</p>
-                        <p className="font-bold text-foreground">
+                        <p className="font-bold text-foreground tabular-nums">
                           {card.data
-                            ? (card.data.massa_h2_kg_ano / 1000).toLocaleString("pt-BR", {
+                            ? `${(card.data.massa_h2_kg_ano / 1000).toLocaleString("pt-BR", {
                                 maximumFractionDigits: 2,
-                              })
-                            : "—"}{" "}
-                          t/ano
+                              })} t/ano`
+                            : "Dados indisponíveis"}
                         </p>
                       </div>
                       <div>
                         <p className="text-[10px] text-muted-foreground">Eficiência Térmica</p>
-                        <p className="font-bold text-foreground">
-                          {card.data ? `${card.data.eficiencia_conversao_pct}%` : "—"}
+                        <p className="font-bold text-foreground tabular-nums">
+                          {card.data ? `${card.data.eficiencia_conversao_pct}%` : "Dados indisponíveis"}
                         </p>
                       </div>
                     </div>
 
                     <div className="pt-1 border-t border-border/30">
                       <p className="text-[10px] text-muted-foreground flex items-center gap-1">
-                        <Droplets size={12} className="text-hydro shrink-0" />
+                        <Droplets size={12} className="text-hydro shrink-0" aria-hidden="true" />
                         Demanda Mín. Água Reação
                       </p>
-                      <p className="text-xs font-medium text-foreground">
+                      <p className="text-xs font-medium text-foreground tabular-nums">
                         {card.data
-                          ? card.data.demanda_agua_m3_ano.toLocaleString("pt-BR", {
+                          ? `${card.data.demanda_agua_m3_ano.toLocaleString("pt-BR", {
                               maximumFractionDigits: 1,
-                            })
-                          : "—"}{" "}
-                        m³/ano
+                            })} m³/ano`
+                          : "Dados indisponíveis"}
                       </p>
                     </div>
                   </div>
@@ -624,17 +709,52 @@ export default function H2SimuladorCard() {
             </div>
           </div>
 
+          <IncertezaSateliteCard
+            titulo="Propagação de Incerteza (Monte Carlo) & Sobol/Jansen — H₂ Rota B (BSR + PSA)"
+            subtitulo="Intervalos [P5, P50, P95] limitados estritamente ao teto estequiométrico de 4,0 mol H₂/mol CH₄."
+            corTema="hydro"
+            amostrasBase={incertezaH2RotaB?.amostrasBase}
+            totalAvaliacoes={incertezaH2RotaB?.totalAvaliacoes}
+            seed={incertezaH2RotaB?.seed}
+            indisponivel={!incertezaH2RotaB}
+            metricas={
+              incertezaH2RotaB
+                ? [
+                    {
+                      rotulo: "Potencial Energético H₂",
+                      unidade: "MWh PCI/ano",
+                      intervalo: incertezaH2RotaB.pelH2MWh,
+                      casasDecimais: 1,
+                    },
+                    {
+                      rotulo: "Massa Líquida de H₂",
+                      unidade: "t H₂/ano",
+                      intervalo: incertezaH2RotaB.massaH2Toneladas,
+                      casasDecimais: 2,
+                    },
+                    {
+                      rotulo: "Água Mín. Estequiométrica",
+                      unidade: "m³/ano",
+                      intervalo: incertezaH2RotaB.demandaAguaM3,
+                      casasDecimais: 1,
+                    },
+                  ]
+                : []
+            }
+            fatoresSobol={incertezaH2RotaB?.fatoresSobol ?? []}
+          />
+
           <Detalhes titulo="Ver fontes e referências">
             <div className="pt-2 border-t border-border/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
               <div className="flex items-center gap-2">
-                <span className="text-muted-foreground">Literatura BSR & IPCC:</span>
+                <span className="text-muted-foreground">Literatura BSR &amp; IPCC:</span>
                 <a
-                  href="https://doi.org/10.1016/j.ijhydene.2013.04.140"
+                  href="https://doi.org/10.3390/en18102631"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-primary hover:underline flex items-center gap-1 font-medium"
                 >
-                  Alves et al. (2013); IPCC (2019 Vol. 4 Ch. 10)
+                  Singh et al. (2025) Energies; IPCC (2019 Vol. 4 Ch. 10)
                   <ExternalLink size={12} />
                 </a>
               </div>

@@ -90,10 +90,10 @@ O limite estequiométrico absoluto é de **$4,0\text{ mol } H_2 \text{ por mol d
 | `rendimento_h2` | Gaseificação ar-vapor (Biomassa lignocelulósica) | 0.020 | 0.045 | 0.075 | kg H2/kg seca | EXPERIMENTAL | Piloto | Campoy et al. (2009) Fuel Proc Tech (DOI: 10.1016/j.fuproc.2008.11.008) | **CONFIRMADO** |
 | `rendimento_h2` | Gaseificação oxigênio-vapor (Lignocelulósica) | 0.060 | 0.095 | 0.135 | kg H2/kg seca | EXPERIMENTAL | Piloto | Maurer et al. (2016) Biomass & Bioenergy (DOI: 10.1016/j.biombioe.2016.03.036) | **CONFIRMADO** |
 | `rendimento_h2` | Pirólise rápida + Reforma catalítica a vapor | 0.035 | 0.065 | 0.095 | kg H2/kg seca | EXPERIMENTAL | Bancada | Trane et al. (2012) Int J Hydrogen Energy (DOI: 10.1016/j.ijhydene.2012.04.041) | **CONFIRMADO** |
-| `rendimento_h2_ch4`| Reforma a vapor de biogás (BSR) | 2.40 | 2.75 | 2.95 | mol H2/mol CH4 | SIMULACAO | Piloto | Alves et al. (2013) Int J Hydrogen Energy (DOI: 10.1016/j.ijhydene.2013.04.140) | **CONFIRMADO** |
+| `rendimento_h2_ch4`| Reforma a vapor de biogás (BSR) | 2.40 | 2.75 | 2.95 | mol H2/mol CH4 | REVISAO | Piloto | Singh et al. (2025) Energies (DOI: 10.3390/en18102631); Vita et al. (2018) | **CONFIRMADO** |
 | `recuperacao_h2_psa`| Purificação PSA de H2 | 0.75 | 0.82 | 0.90 | fração | REVISAO | Industrial | Sircar & Golden (2000); Luberti et al. (2022) (DOI: 10.1007/s10450-022-00366-z) | **CONFIRMADO** |
 | `perda_purificacao_psa`| Perda no off-gas PSA | 0.10 | 0.18 | 0.25 | fração | REVISAO | Industrial | Luberti et al. (2022) Adsorption (DOI: 10.1007/s10450-022-00366-z) | **CONFIRMADO** |
-| `densidade_ch4` | Metano puro (0 °C, 1 atm, ISO 6976) | — | 0.657 | — | kg/Nm³ | REVISAO | Industrial | NIST Chemistry WebBook SRD 69 (ISO 6976:2016) | **CONFIRMADO** |
+| `densidade_ch4` | Metano puro (25 °C, 1 atm — equiv. 0.7168 kg/Nm³ a 0 °C) | — | 0.657 | — | kg/Sm³ | REVISAO | Industrial | NIST Chemistry WebBook SRD 69 (ISO 6976:2016) | **CONFIRMADO** |
 | `pci_h2` | Hidrogênio molecular (H2) | — | 120.0 | — | MJ/kg | REVISAO | Industrial | NIST Chemistry WebBook; Heywood (1988) | **CONFIRMADO** |
 | `pci_ch4` | Metano puro (CH4) | — | 50.0 | — | MJ/kg | REVISAO | Industrial | NIST Chemistry WebBook; ISO 6976:2016 | **CONFIRMADO** |
 | `demanda_agua_min` | Demanda estequiométrica (WGS / BSR) | 9.0 | 9.0 | 9.0 | kg H2O/kg H2 | REVISAO | Industrial | Balanço estequiométrico elementar (18,015 g / 2,016 g) | **CONFIRMADO** |
@@ -120,10 +120,10 @@ O limite estequiométrico absoluto é de **$4,0\text{ mol } H_2 \text{ por mol d
 
 ## 5. Pesquisas Regionais Brasileiras e Itens sem Fonte Aberta
 
-1. **Projeto BNB FUNDECI / UECE / Nutec / Irede (Edital 01/2023):**
-   - **Título do Projeto:** *"Geração de hidrogênio renovável a partir de espécies nativas e adaptadas da Caatinga"* (parceria UECE, Nutec, Irede e Banco do Nordeste).
+1. **Pesquisa Regional UECE / Nutec / Irede (Caatinga):**
+   - **Título do Estudo:** *"Geração de hidrogênio renovável a partir de espécies nativas e adaptadas da Caatinga"* (parceria UECE, Nutec e Irede).
    - **Objeto:** Estudo de rotas termoquímicas e biológicas a partir de palma forrageira (*Opuntia ficus-indica*) e espécies adaptadas.
-   - **Situação de Dados Públicos:** O convênio institucional e seus objetivos gerais são públicos no portal da UECE ([uece.br/noticias](https://www.uece.br/noticias/uece-participa-de-projeto-de-hidrogenio-renovavel-com-especies-da-caatinga/)). Contudo, **as tabelas de rendimento experimental numérico (kg H2/kg biomassa) ainda não foram publicadas em artigo ou relatório técnico aberto**.
+   - **Situação de Dados Públicos:** Os objetivos gerais foram divulgados no portal da UECE ([uece.br/noticias](https://www.uece.br/noticias/uece-participa-de-projeto-de-hidrogenio-renovavel-com-especies-da-caatinga/)). Contudo, **as tabelas de rendimento experimental numérico (kg H2/kg biomassa) ainda não foram publicadas em artigo ou relatório técnico aberto**.
    - **Ação adotada:** Registrado no banco como `SEM_FONTE` e valores numéricos não foram preenchidos (proibido preencher de memória).
 2. **Bio-hidrogênio por Fermentação Escura:**
    - Excluído deliberadamente do escopo conforme diretriz do orientador/autor da PITS. Registrado como `SEM_FONTE` com valores vazios.

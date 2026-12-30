@@ -144,7 +144,7 @@ export default function Dashboard() {
             {m.estado}{ibge?.mesorregiao ? ` • ${ibge.mesorregiao}` : ""} • {area.toLocaleString("pt-BR")} km² • {pop.toLocaleString("pt-BR")} hab.
             {ibgeLoading && <span className="ml-2 text-xs text-accent-readable animate-pulse">Consultando IBGE...</span>}
             {!ibgeLoading && ibgeError && (
-              <span className="ml-2 text-xs text-amber-700 dark:text-amber-400">
+              <span className="ml-2 text-xs text-accent-readable">
                 • IBGE Censo 2022 (base local)
               </span>
             )}
@@ -161,16 +161,17 @@ export default function Dashboard() {
             type="button"
             variant="outline"
             size="sm"
+            aria-expanded={guiaRapidoAberto}
             onClick={() => setGuiaRapidoAberto((v) => !v)}
           >
-            <HelpCircle size={14} className="mr-1.5" />
+            <HelpCircle size={14} className="mr-1.5" aria-hidden="true" />
             {guiaRapidoAberto ? "Ocultar guia" : "Como ler este painel"}
           </Button>
-          <TooltipProvider>
+          <TooltipProvider delayDuration={200}>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button onClick={handleExport} disabled={isExporting} variant="default" size="sm">
-                  {isExporting ? <Loader2 size={15} className="mr-1.5 animate-spin" /> : <Download size={15} className="mr-1.5" />}
+                <Button type="button" onClick={handleExport} disabled={isExporting} variant="default" size="sm">
+                  {isExporting ? <Loader2 size={15} className="mr-1.5 animate-spin" aria-hidden="true" /> : <Download size={15} className="mr-1.5" aria-hidden="true" />}
                   Exportar Visual
                 </Button>
               </TooltipTrigger>
@@ -206,8 +207,8 @@ export default function Dashboard() {
       )}
 
       {isOffline && (
-        <div className="bg-amber-500/10 border border-amber-500/50 text-amber-700 dark:text-amber-400 p-4 rounded-lg flex items-center">
-          <WifiOff className="mr-3" size={24} />
+        <div role="status" className="pits-alert-warning p-4 rounded-lg flex items-center">
+          <WifiOff className="mr-3 shrink-0" size={24} aria-hidden="true" />
           <div>
             <h3 className="font-bold">Modo Offline Ativado</h3>
             <p className="text-sm">Você está em uma área sem conexão. Dados em cache local do PWA.</p>
@@ -229,9 +230,10 @@ export default function Dashboard() {
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Lente Analítica */}
-            <div className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5 text-[11px]">
+            <div className="flex flex-wrap rounded-lg border border-border bg-muted/40 p-0.5 text-[11px]">
               <button
                 type="button"
+                aria-pressed={lenteAnalitica === "prontidao"}
                 onClick={() => setLenteAnalitica("prontidao")}
                 className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
                   lenteAnalitica === "prontidao"
@@ -243,6 +245,7 @@ export default function Dashboard() {
               </button>
               <button
                 type="button"
+                aria-pressed={lenteAnalitica === "inclusao"}
                 onClick={() => setLenteAnalitica("inclusao")}
                 className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
                   lenteAnalitica === "inclusao"
@@ -255,9 +258,10 @@ export default function Dashboard() {
             </div>
 
             {/* Regime PEL */}
-            <div className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5 text-[11px]">
+            <div className="flex flex-wrap rounded-lg border border-border bg-muted/40 p-0.5 text-[11px]">
               <button
                 type="button"
+                aria-pressed={regimePEL === "caatinga_pmfs"}
                 onClick={() => setRegimePEL("caatinga_pmfs")}
                 className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
                   regimePEL === "caatinga_pmfs"
@@ -269,6 +273,7 @@ export default function Dashboard() {
               </button>
               <button
                 type="button"
+                aria-pressed={regimePEL === "floresta_energetica"}
                 onClick={() => setRegimePEL("floresta_energetica")}
                 className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
                   regimePEL === "floresta_energetica"
@@ -462,7 +467,7 @@ export default function Dashboard() {
               <div key={c.label} className="space-y-1">
                 <div className="flex justify-between text-xs">
                   <span className="font-medium text-foreground">{c.label}</span>
-                  <span className="font-mono font-bold text-foreground">{c.pct}%</span>
+                  <span className="font-mono tabular-nums font-bold text-foreground">{c.pct}%</span>
                 </div>
                 <div className="w-full h-2.5 bg-muted rounded-full overflow-hidden border border-border/40">
                   <div
@@ -480,13 +485,15 @@ export default function Dashboard() {
           <div className="grid grid-cols-2 gap-3 pt-2 border-t border-border/50 text-xs">
             <div className="pits-block p-2.5">
               <p className="text-[10px] text-muted-foreground">PIB per capita (IBGE {m.economia_ibge.pib_ano})</p>
-              <p className="font-bold text-foreground text-sm">
-                R$ {m.economia_ibge.pib_per_capita_reais?.toLocaleString("pt-BR", { maximumFractionDigits: 0 }) ?? "—"}
+              <p className="font-bold text-foreground text-sm tabular-nums">
+                {m.economia_ibge.pib_per_capita_reais !== null && m.economia_ibge.pib_per_capita_reais !== undefined
+                  ? `R$ ${m.economia_ibge.pib_per_capita_reais.toLocaleString("pt-BR", { maximumFractionDigits: 0 })}`
+                  : "Dados indisponíveis"}
               </p>
             </div>
             <div className="pits-block p-2.5">
               <p className="text-[10px] text-muted-foreground">Equivalência teórica do PEL (EPE CE)</p>
-              <p className="font-bold text-secondary text-sm">
+              <p className="font-bold text-secondary text-sm tabular-nums">
                 ~{diag.domiciliosEquivalentesCE.toLocaleString("pt-BR")} domicílios/ano
               </p>
               <p className="text-[10px] text-muted-foreground">Ref.: {EPE_CONSUMO_RESIDENCIAL_CE_KWH_MES} kWh/mês</p>
@@ -520,7 +527,7 @@ export default function Dashboard() {
                       p.severidade === "critica"
                         ? "bg-destructive/10 border-destructive/30"
                         : p.severidade === "alta"
-                        ? "bg-amber-500/10 border-amber-500/30"
+                        ? "bg-accent/15 border-accent/35"
                         : "bg-muted/30 border-border/70"
                     }`}
                   >
@@ -569,10 +576,11 @@ export default function Dashboard() {
               Série anual oficial MapBiomas Coleção 11 (classes florestal, savânica e campestre da Caatinga)
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5 text-[11px]">
               <button
                 type="button"
+                aria-pressed={serieModo === "recente"}
                 onClick={() => setSerieModo("recente")}
                 className={`px-2 py-0.5 rounded font-medium ${
                   serieModo === "recente" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
@@ -582,6 +590,7 @@ export default function Dashboard() {
               </button>
               <button
                 type="button"
+                aria-pressed={serieModo === "completa"}
                 onClick={() => setSerieModo("completa")}
                 className={`px-2 py-0.5 rounded font-medium ${
                   serieModo === "completa" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
@@ -590,7 +599,7 @@ export default function Dashboard() {
                 1985–2025 (41 anos)
               </button>
             </div>
-            <span className="text-xs px-2.5 py-1 bg-secondary/15 text-secondary border border-secondary/25 rounded-full font-semibold">
+            <span className="text-xs px-2.5 py-1 bg-secondary/15 text-secondary border border-secondary/25 rounded-full font-semibold tabular-nums">
               Atual: {m.cobertura_nativa_pct}%
             </span>
           </div>
@@ -602,6 +611,7 @@ export default function Dashboard() {
             xKey="ano"
             height={250}
             yDomain={[0, 100]}
+            yUnit="%"
             lines={[
               {
                 key: "vegetacao_pct",
@@ -614,7 +624,7 @@ export default function Dashboard() {
           />
         ) : (
           <div className="h-[250px] flex items-center justify-center text-xs text-muted-foreground italic">
-            Histórico indisponível
+            Dados indisponíveis
           </div>
         )}
 
@@ -650,7 +660,7 @@ export default function Dashboard() {
           },
           {
             label: "Normal Pluviométrica",
-            value: m.clima_normal_mm ? `${m.clima_normal_mm} mm` : "Indisponível",
+            value: m.clima_normal_mm !== null ? `${m.clima_normal_mm} mm` : "Dados indisponíveis",
             sub: m.clima_normal_estacao ? `INMET 1991–2020 (${m.clima_normal_estacao.estacao})` : "INMET",
             variavel: "normal_pluviometrica_1991_2020",
             color: "text-hydro",

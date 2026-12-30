@@ -1,9 +1,9 @@
 import requests
 import json
+from _env_utils import get_mapbiomas_credentials
 
 MAPBIOMAS_API = "https://plataforma.alerta.mapbiomas.org/api/v2/graphql"
-EMAIL = "hamiltonn38@alu.ufc.br"
-PASSWORD = "Branquinha1!"
+EMAIL, PASSWORD = get_mapbiomas_credentials()
 
 login_query = """
 mutation SignIn($email: String!, $password: String!) {

@@ -8,27 +8,10 @@ import os
 import json
 import requests
 import hashlib
+from _env_utils import get_mapbiomas_credentials
 
 ROOT_DIR = os.path.join(os.path.dirname(__file__), "..")
 RAW_DIR = os.path.join(ROOT_DIR, "data", "raw")
-ENV_PATH = os.path.join(ROOT_DIR, ".env")
-
-def load_env():
-    vars = {}
-    if os.path.exists(ENV_PATH):
-        with open(ENV_PATH, "r", encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
-                if not line or line.startswith("#"):
-                    continue
-                if "=" in line:
-                    k, v = line.split("=", 1)
-                    vars[k.strip()] = v.strip().strip("'\"")
-    return vars
-
-env = load_env()
-EMAIL = env.get("MAPBIOMAS_EMAIL", "hamiltonn38@alu.ufc.br")
-PASSWORD = env.get("MAPBIOMAS_PASSWORD", "Branquinha1!")
 MAPBIOMAS_API = "https://plataforma.alerta.mapbiomas.org/api/v2/graphql"
 
 MUNICIPIOS = [
@@ -48,6 +31,7 @@ def main():
     print("=== BAIXANDO ALERTAS DE DESMATAMENTO (MAPBIOMAS ALERTA V2) ===")
     
     # 1. Login
+    email, password = get_mapbiomas_credentials()
     login_query = """
     mutation SignIn($email: String!, $password: String!) {
       signIn(email: $email, password: $password) {
@@ -55,11 +39,11 @@ def main():
       }
     }
     """
-    print(f"-> Autenticando com {EMAIL}...")
+    print("-> Autenticando via variaveis de ambiente (MAPBIOMAS_EMAIL/MAPBIOMAS_PASSWORD)...")
     r = requests.post(
         MAPBIOMAS_API,
         headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"},
-        json={"query": login_query, "variables": {"email": EMAIL, "password": PASSWORD}},
+        json={"query": login_query, "variables": {"email": email, "password": password}},
         timeout=20
     )
     token = r.json()["data"]["signIn"]["token"]
@@ -124,7 +108,7 @@ def main():
             "fonte": "MapBiomas Alerta API v2",
             "url": MAPBIOMAS_API,
             "data_consulta": "11/10/2026",
-            "usuario": EMAIL,
+            "autenticacao": "JWT (variaveis de ambiente MAPBIOMAS_EMAIL/MAPBIOMAS_PASSWORD)",
             "municipios": municipios_alertas
         }, f, ensure_ascii=False, indent=2)
 

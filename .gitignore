@@ -50,3 +50,11 @@ docs/relatorio/
 # Python cache
 __pycache__/
 *.pyc
+
+# Obsidian ephemeral UI state (keep vault notes, bases, canvas and graph config tracked)
+cerebro/.obsidian/workspace.json
+cerebro/.obsidian/workspace-mobile.json
+cerebro/.obsidian/cache
+
+# Skill license notification receipts
+.licenses/

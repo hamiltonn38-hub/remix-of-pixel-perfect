@@ -16,11 +16,11 @@
     --popover: 36 33% 98%;
     --popover-foreground: 30 30% 12%;
 
-    --primary: 24 41% 39%; /* #8B5E3C ocre-caatinga */
-    --primary-foreground: 36 33% 96%;
+    --primary: 24 44% 36%; /* #845433 ocre-caatinga (WCAG AA >= 4.5:1) */
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 145 26% 38%; /* #4A7C59 verde-caatinga */
-    --secondary-foreground: 36 33% 96%;
+    --secondary: 145 36% 31%; /* #336B4B verde-caatinga (WCAG AA >= 4.5:1) */
+    --secondary-foreground: 0 0% 100%;
 
     --muted: 36 20% 88%;
     --muted-foreground: 30 15% 36%;
@@ -28,18 +28,18 @@
     --accent: 42 62% 55%; /* #D4A843 amarelo-seco */
     --accent-foreground: 30 30% 12%;
 
-    --destructive: 4 70% 46%; /* #C0392B */
+    --destructive: 4 74% 40%; /* #B2271B alerta (WCAG AA >= 4.5:1) */
     --destructive-foreground: 0 0% 100%;
 
-    --success: 145 61% 42%; /* #27AE60 */
+    --success: 145 66% 25%; /* #166A39 verde botânico (WCAG AA >= 4.5:1 em card e background) */
     --success-foreground: 0 0% 100%;
 
-    --hydro: 199 50% 36%; /* #2E6B8A azul hídrico */
+    --hydro: 199 56% 32%; /* #246580 azul hídrico (WCAG AA >= 4.5:1) */
     --hydro-foreground: 0 0% 100%;
 
     --border: 30 18% 74%;
     --input: 30 18% 70%;
-    --ring: 24 41% 39%;
+    --ring: 24 44% 36%;
 
     --radius: 0.75rem;
 
@@ -52,23 +52,23 @@
     --sidebar-border: 30 20% 25%;
     --sidebar-ring: 42 62% 55%;
 
-    /* Gauge colors */
-    --gauge-red: 4 70% 46%;
-    --gauge-yellow: 42 62% 55%;
-    --gauge-green: 145 61% 42%;
+    /* Gauge colors (WCAG 2.2 AA SC 1.4.11 >= 3.0:1 não-textual) */
+    --gauge-red: 4 74% 40%;
+    --gauge-yellow: 40 82% 38%;
+    --gauge-green: 145 55% 33%;
   }
 
   .dark {
     color-scheme: dark;
-    --destructive: 4 80% 62%;
-    --destructive-foreground: 0 0% 100%;
-    --success: 145 55% 50%;
+    --destructive: 4 86% 71%;
+    --destructive-foreground: 30 30% 8%;
+    --success: 145 55% 54%;
     --success-foreground: 30 30% 8%;
-    --hydro: 199 60% 62%;
+    --hydro: 199 64% 64%;
     --hydro-foreground: 30 30% 8%;
-    --gauge-red: 4 80% 62%;
-    --gauge-yellow: 42 70% 60%;
-    --gauge-green: 145 55% 50%;
+    --gauge-red: 4 86% 71%;
+    --gauge-yellow: 42 70% 62%;
+    --gauge-green: 145 55% 54%;
     --background: 30 20% 8%; /* Very dark espresso/brown */
     --foreground: 36 33% 93%; /* Light areia */
 
@@ -78,22 +78,22 @@
     --popover: 30 20% 12%;
     --popover-foreground: 36 33% 93%;
 
-    /* Keep vibrant colors mostly the same but ensure text is white */
-    --primary: 24 41% 45%; 
-    --primary-foreground: 0 0% 100%;
+    /* Luminosidade ajustada para contraste WCAG AA (>= 4.5:1) em texto, badges e botões */
+    --primary: 28 60% 62%;
+    --primary-foreground: 30 30% 8%;
 
-    --secondary: 145 26% 45%; 
-    --secondary-foreground: 0 0% 100%;
+    --secondary: 145 44% 56%;
+    --secondary-foreground: 30 30% 8%;
 
     --muted: 30 20% 18%;
     --muted-foreground: 36 20% 76%;
 
-    --accent: 42 62% 55%; 
+    --accent: 42 62% 55%;
     --accent-foreground: 30 30% 12%; /* Keep dark text on bright yellow */
 
     --border: 30 15% 30%;
     --input: 30 15% 30%;
-    --ring: 24 41% 45%;
+    --ring: 28 60% 62%;
 
     --sidebar-background: 30 20% 10%;
     --sidebar-foreground: 36 33% 90%;
@@ -118,15 +118,27 @@
   h1, h2, h3, h4, h5, h6 {
     @apply font-semibold tracking-tight;
   }
+
+  button:focus-visible,
+  a:focus-visible,
+  select:focus-visible,
+  summary:focus-visible,
+  [role="button"]:focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
 }
 
 @layer components {
   .pits-card {
-    @apply bg-card rounded-xl shadow-[0_2px_12px_-3px_rgba(0,0,0,0.06),_0_2px_6px_-2px_rgba(0,0,0,0.03)] border border-border/80 ring-1 ring-border/25 p-5 transition-all duration-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.07)] hover:-translate-y-0.5 hover:border-primary/45;
+    @apply bg-card rounded-xl shadow-[0_2px_12px_-3px_rgba(0,0,0,0.06),_0_2px_6px_-2px_rgba(0,0,0,0.03)] border border-border/80 ring-1 ring-border/25 p-5 transition-all duration-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.07)] hover:-translate-y-0.5 hover:border-primary/45 motion-reduce:transition-none motion-reduce:hover:translate-y-0;
   }
 
   .pits-metric {
-    @apply text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground;
+    @apply text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground tabular-nums;
+  }
+
+  .pits-alert-warning {
+    @apply bg-accent/15 border border-accent/35 text-accent-readable;
   }
 
   .pits-label {
@@ -184,3 +196,13 @@
 .dark .leaflet-tooltip-left:before { border-left-color: hsl(var(--popover)); }
 .dark .leaflet-tooltip-right:before { border-right-color: hsl(var(--popover)); }
 .leaflet-container { font-family: inherit; }
+
+/* Respeito a prefers-reduced-motion (WCAG 2.2 AA) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

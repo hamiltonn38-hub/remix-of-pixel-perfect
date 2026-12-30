@@ -12,8 +12,14 @@ export default function AppLayout() {
 
   return (
     <div className="flex min-h-screen">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:shadow-lg"
+      >
+        Pular para o conteúdo principal
+      </a>
       <AppSidebar />
-      <main className="flex-1 overflow-x-hidden">
+      <main id="main-content" tabIndex={-1} className="flex-1 overflow-x-clip focus:outline-none">
         <header className="sticky top-0 z-30 bg-background/85 backdrop-blur-sm border-b border-border px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
           <div className="lg:hidden w-10" />
           <div className="hidden md:flex items-center gap-2 text-[11px] text-muted-foreground">

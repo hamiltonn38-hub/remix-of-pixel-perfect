@@ -14,6 +14,7 @@ import {
 import FonteInfo from "@/components/FonteInfo";
 import Detalhes from "@/components/Detalhes";
 import IndicadorExplicado from "@/components/IndicadorExplicado";
+import ParetoOtimizadorCard from "@/components/simulador/ParetoOtimizadorCard";
 
 interface CenarioSalvo {
   nome: string;
@@ -176,6 +177,7 @@ export default function Simulador() {
               <span className="font-mono font-bold text-secondary">{vars.reflorestamento_ha_ano} ha/ano</span>
             </div>
             <Slider
+              aria-label="Restauração da Caatinga em hectares por ano"
               value={[vars.reflorestamento_ha_ano]}
               min={0}
               max={500}
@@ -191,9 +193,10 @@ export default function Simulador() {
           <div>
             <div className="flex justify-between text-xs mb-1">
               <span>Implantação de Novos SAFs (ha/ano)</span>
-              <span className="font-mono font-bold text-secondary">{vars.safs_ha_ano} ha/ano</span>
+              <span className="font-mono tabular-nums font-bold text-secondary">{vars.safs_ha_ano} ha/ano</span>
             </div>
             <Slider
+              aria-label="Implantação de novos SAFs em hectares por ano"
               value={[vars.safs_ha_ano]}
               min={0}
               max={300}
@@ -209,9 +212,10 @@ export default function Simulador() {
           <div>
             <div className="flex justify-between text-xs mb-1">
               <span>Substituição de Lenha s/ Manejo (%)</span>
-              <span className="font-mono font-bold text-accent-readable">{vars.reducaoLenha_pct}%</span>
+              <span className="font-mono tabular-nums font-bold text-accent-readable">{vars.reducaoLenha_pct}%</span>
             </div>
             <Slider
+              aria-label="Substituição de lenha sem manejo em percentual"
               value={[vars.reducaoLenha_pct]}
               min={0}
               max={80}
@@ -229,11 +233,12 @@ export default function Simulador() {
             <div>
               <div className="flex justify-between text-xs mb-1">
                 <span>Fundo de PSA Conservação (R$/ano)</span>
-                <span className="font-mono font-bold text-primary">
+                <span className="font-mono tabular-nums font-bold text-primary">
                   R$ {(vars.psa_recursos_ano / 1000).toFixed(0)}k/ano
                 </span>
               </div>
               <Slider
+                aria-label="Fundo de PSA conservação em reais por ano"
                 value={[vars.psa_recursos_ano]}
                 min={0}
                 max={500000}
@@ -244,9 +249,10 @@ export default function Simulador() {
             <div>
               <div className="flex justify-between text-[11px] mb-1">
                 <span className="text-muted-foreground">Premissa custo PSA (editável)</span>
-                <span className="font-mono font-semibold">R$ {vars.psa_custo_ha_ano}/ha/ano</span>
+                <span className="font-mono tabular-nums font-semibold">R$ {vars.psa_custo_ha_ano}/ha/ano</span>
               </div>
               <Slider
+                aria-label="Premissa de custo anual de PSA por hectare"
                 value={[vars.psa_custo_ha_ano]}
                 min={100}
                 max={800}
@@ -273,9 +279,10 @@ export default function Simulador() {
               <div key={item.key}>
                 <div className="flex justify-between text-[11px] mb-0.5">
                   <span>{item.label} (atual {(item.atual * 100).toFixed(0)}%)</span>
-                  <span className="font-mono font-bold text-success">-{vars[item.key]} p.p.</span>
+                  <span className="font-mono tabular-nums font-bold text-success">-{vars[item.key]} p.p.</span>
                 </div>
                 <Slider
+                  aria-label={`Redução de carência: ${item.label} em pontos percentuais`}
                   value={[vars[item.key]]}
                   min={0}
                   max={Math.max(5, Math.round(item.atual * 100))}
@@ -294,6 +301,7 @@ export default function Simulador() {
                 <button
                   key={h}
                   type="button"
+                  aria-pressed={horizonte === h}
                   onClick={() => setHorizonte(h)}
                   className={`py-1.5 rounded-lg text-xs font-medium transition-colors ${
                     horizonte === h
@@ -395,15 +403,16 @@ export default function Simulador() {
                       <span className="font-semibold text-xs text-foreground">{c.nome}</span>
                     </div>
                     <div className="flex items-center gap-1">
-                      <button onClick={() => carregarCenario(c)} className="text-xs text-primary hover:underline font-medium">
+                      <button type="button" onClick={() => carregarCenario(c)} className="text-xs text-primary hover:underline font-medium rounded px-1">
                         Carregar
                       </button>
                       <button
+                        type="button"
                         onClick={() => removerCenario(idx)}
-                        className="text-xs text-destructive hover:underline ml-2"
-                        aria-label="Remover cenário"
+                        className="text-xs text-destructive hover:underline ml-2 rounded p-0.5"
+                        aria-label={`Remover ${c.nome}`}
                       >
-                        <Trash2 size={12} />
+                        <Trash2 size={12} aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -430,28 +439,32 @@ export default function Simulador() {
             value: impactoFinal.simulado.toFixed(3),
             delta: `${deltaNorm >= 0 ? "+" : ""}${deltaNorm.toFixed(3)} pts`,
             sub: `Base: ${impactoFinal.base.toFixed(3)}`,
-            isUp: deltaNorm >= 0,
+            isGood: deltaNorm >= 0,
+            arrowUp: deltaNorm >= 0,
           },
           {
             label: "PEL Projetado (MWh/ano)",
             value: impactoFinal.pelSimuladoMWh.toLocaleString("pt-BR", { maximumFractionDigits: 0 }),
             delta: `${deltaPelMwh >= 0 ? "+" : ""}${deltaPelMwh.toLocaleString("pt-BR")} MWh`,
             sub: "Energia sustentável anual",
-            isUp: deltaPelMwh >= 0,
+            isGood: deltaPelMwh >= 0,
+            arrowUp: deltaPelMwh >= 0,
           },
           {
             label: "IVS Projetado (0–1)",
             value: impactoFinal.ivsSimulado.toFixed(4),
             delta: `${deltaIvs > 0 ? "+" : ""}${deltaIvs.toFixed(4)}`,
             sub: "Menor valor = menor carência",
-            isUp: impactoFinal.ivsSimulado <= impactoFinal.ivsBase,
+            isGood: impactoFinal.ivsSimulado <= impactoFinal.ivsBase,
+            arrowUp: deltaIvs > 0,
           },
           {
             label: "Lenha Poupada (PEVS)",
             value: `${(impactoFinal.lenhaPoupadaM3Ano / 1000).toFixed(1)}k m³/ano`,
             delta: `${impactoFinal.areaPoupadaLenhaHaAno} ha/ano`,
             sub: "Pressão evitada na Caatinga",
-            isUp: impactoFinal.lenhaPoupadaM3Ano > 0,
+            isGood: impactoFinal.lenhaPoupadaM3Ano > 0,
+            arrowUp: impactoFinal.lenhaPoupadaM3Ano >= 0,
           },
         ].map((card) => (
           <div key={card.label} className="pits-card text-center flex flex-col justify-between">
@@ -460,10 +473,10 @@ export default function Simulador() {
               <p className="pits-metric text-xl sm:text-2xl mt-1">{card.value}</p>
               <div
                 className={`flex items-center justify-center gap-1 text-xs font-semibold mt-0.5 ${
-                  card.isUp ? "text-success" : "text-destructive"
+                  card.isGood ? "text-success" : "text-destructive"
                 }`}
               >
-                {card.isUp ? <ArrowUp size={12} /> : <ArrowDown size={12} />}
+                {card.arrowUp ? <ArrowUp size={12} /> : <ArrowDown size={12} />}
                 <span>{card.delta}</span>
               </div>
               <p className="text-[10px] text-muted-foreground mt-1">{card.sub}</p>
@@ -477,6 +490,17 @@ export default function Simulador() {
           </div>
         ))}
       </div>
+      {/* Otimizador Multiobjetivo — Fronteira de Pareto */}
+      <ParetoOtimizadorCard
+        municipio={m}
+        horizonte={horizonte}
+        anoInicial={anoInicial}
+        simContext={simContext}
+        onAplicarPortfolio={(newVars, rotulo) => {
+          setVars({ ...newVars });
+          toast.success(`Portfólio Pareto aplicado: ${rotulo}`);
+        }}
+      />
     </div>
   );
 }

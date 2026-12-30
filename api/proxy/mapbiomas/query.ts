@@ -52,6 +52,13 @@ function isRateLimited(req: VercelRequest): boolean {
     req.socket?.remoteAddress ||
     "unknown";
   const now = Date.now();
+  if (rateLimitMap.size > 1000) {
+    for (const [k, v] of rateLimitMap) {
+      if (now - v.windowStart > RATE_LIMIT_WINDOW_MS) {
+        rateLimitMap.delete(k);
+      }
+    }
+  }
   let entry = rateLimitMap.get(ip);
 
   if (!entry || now - entry.windowStart > RATE_LIMIT_WINDOW_MS) {
@@ -65,6 +72,15 @@ function isRateLimited(req: VercelRequest): boolean {
 }
 
 // ---- Token management ----
+interface GraphQLResponse<T = Record<string, unknown>> {
+  data?: T;
+  errors?: Array<{ message: string }>;
+}
+
+interface SignInData {
+  signIn?: { token?: string };
+}
+
 let cachedToken: string | null = null;
 let tokenExpiry = 0;
 
@@ -96,15 +112,6 @@ async function getToken(): Promise<string> {
       variables: { email, password },
     }),
   });
-
-interface GraphQLResponse<T = Record<string, unknown>> {
-  data?: T;
-  errors?: Array<{ message: string }>;
-}
-
-interface SignInData {
-  signIn?: { token?: string };
-}
 
   const json = (await res.json()) as GraphQLResponse<SignInData>;
 
@@ -156,9 +163,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
-    const { query, variables } = req.body as { query: string; variables: unknown };
+    const body =
+      req.body && typeof req.body === "object"
+        ? (req.body as { query?: unknown; variables?: unknown })
+        : {};
+    const { query, variables } = body;
 
-    if (!query) {
+    if (typeof query !== "string" || !query.trim()) {
       return res.status(400).json({ error: "Campo 'query' é obrigatório." });
     }
 
